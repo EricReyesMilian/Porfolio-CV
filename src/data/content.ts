@@ -1,0 +1,231 @@
+export const profile = {
+  name: 'Eric Reyes Milian',
+  role: 'Software Developer',
+  tagline: 'Construyo sistemas sólidos de principio a fin: del algoritmo a la interfaz.',
+  location: 'La Habana, Cuba',
+  availability: 'Disponible para roles de desarrollo y prácticas',
+  email: 'ericreyesmilian05@gmail.com',
+  telegram: 'https://t.me/ericreyes19',
+  github: 'https://github.com/EricReyesMilian',
+  codeforces: 'https://codeforces.com/profile/figurante',
+  avatar: '/images/eric-avatar.jpg',
+  summary:
+    'Estudiante de 3er año de Ciencias de la Computación en la Universidad de La Habana. Me especializo en desarrollo backend, bases de datos y arquitectura de software, con experiencia en C#, C++, Python, TypeScript y Unity. Me muevo igual de cómodo diseñando una estructura de datos, modelando una base de datos o construyendo una interfaz web. Mi objetivo es aportar desde el primer día a equipos que valoren la lógica, el código limpio y la mejora continua.',
+}
+
+export const highlights = [
+  { value: 'ICPC 2026', label: 'Finalista Caribe', detail: 'ICPC Latin America Caribbean Regional' },
+  { value: '1258', label: 'Rating Codeforces', detail: 'Pupil · máximo histórico 1258' },
+  { value: '10', label: 'Repositorios públicos', detail: 'Perfil activo en GitHub' },
+  { value: '3er año', label: 'CS en la UH', detail: 'Matemática y Computación' },
+]
+
+export type Project = {
+  id: string
+  title: string
+  category: string
+  summary: string
+  description: string
+  tech: string[]
+  image?: string
+  gallery?: string[]
+  demo?: string
+  repo?: string
+  featured?: boolean
+  bullets: string[]
+  accent: 'blue' | 'violet' | 'emerald' | 'amber'
+}
+
+export const projects: Project[] = [
+  {
+    id: 'iphone-universe',
+    title: 'iPhone Universe',
+    category: 'Aplicación web · E-commerce',
+    summary: 'Catálogo digital para una MIPYME cubana: productos, ofertas, pedidos y reseñas.',
+    description:
+      'Aplicación web de ventas desarrollada para una pequeña empresa en Cuba. Diseñé y construí una experiencia de catálogo completa orientada a conversión, con gestión de productos, ofertas, pedidos y reseñas de clientes. El proyecto es privado, por lo que se muestra la demo pública y capturas del producto terminado.',
+    tech: ['React', 'TypeScript', 'Supabase', 'Vite', 'Diseño responsive'],
+    image: '/images/iphone-universe-home.webp',
+    gallery: ['/images/iphone-universe-home.webp', '/images/iphone-universe-mobile.webp'],
+    demo: 'https://iphones-universe.vercel.app',
+    featured: true,
+    bullets: [
+      'Catálogo de productos con ofertas y fichas detalladas.',
+      'Flujo de pedidos y reseñas integrado en la experiencia de compra.',
+      'Interfaz responsive pensada para clientes móviles en Cuba.',
+      'Despliegue continuo con Vercel.',
+    ],
+    accent: 'blue',
+  },
+  {
+    id: 'attack-on-maze',
+    title: 'Attack on Maze',
+    category: 'Videojuego · Unity',
+    summary: 'Juego de laberintos multijugador con IA, turnos, trampas y power-ups.',
+    description:
+      'Videojuego inspirado en Attack on Titan desarrollado en Unity/C#. Los jugadores compiten por salvar una aldea mientras los titanes evolucionan su comportamiento. El proyecto más valorado de mi perfil (10 estrellas) y una demostración de diseño de sistemas de juego, IA y lógica de turnos.',
+    tech: ['C#', '.NET', 'Unity', 'Algoritmos de laberinto', 'IA'],
+    image: '/images/attack-on-maze-2.webp',
+    repo: 'https://github.com/EricReyesMilian/AttackOnMaze',
+    featured: true,
+    bullets: [
+      'Generador procedural de laberintos donde todas las casillas son accesibles.',
+      'IA de titanes que mejora sus decisiones a medida que avanza la partida.',
+      'Sistema de turnos, personajes con habilidades, trampas y power-ups.',
+      'Builds para Windows y Android incluidos en el repositorio.',
+    ],
+    accent: 'violet',
+  },
+  {
+    id: 'pixel-walle',
+    title: 'Pixel Wall-e Interpreter',
+    category: 'Intérprete · Unity',
+    summary: 'Traductor de comandos de movimiento a pixel art para un robot Wall-e.',
+    description:
+      'Intérprete en Unity/C# que convierte secuencias de movimiento en dibujos de pixel art para que un robot Wall-e los reproduzca físicamente. Proyecto de segundo semestre de Programación en MATCOM: optimización de trayectorias, paleta de colores e importación/exportación de secuencias.',
+    tech: ['C#', '.NET 9', 'Unity 6', 'Procesamiento de imágenes'],
+    image: '/images/attack-on-maze-4.webp',
+    repo: 'https://github.com/EricReyesMilian/PixelWalleMatcom',
+    featured: true,
+    bullets: [
+      'Cálculo de trayectorias optimizadas a partir de comandos de movimiento.',
+      'Paleta de colores predefinida y manejo de imagen de entrada.',
+      'Exportación e importación de secuencias de comandos.',
+      'Simulación reproducible en la escena principal de Unity.',
+    ],
+    accent: 'emerald',
+  },
+  {
+    id: 'cf-stats',
+    title: 'CF Stats',
+    category: 'Herramienta web · Datos',
+    summary: 'Panel web de estadísticas de Codeforces desplegado en Vercel.',
+    description:
+      'Herramienta que consume datos de Codeforces para visualizar el progreso en programación competitiva. Construida con JavaScript y desplegada públicamente; una forma de combinar mi pasión por los algoritmos con desarrollo web.',
+    tech: ['JavaScript', 'API REST', 'Vercel'],
+    demo: 'https://cf-stats-swart.vercel.app',
+    repo: 'https://github.com/EricReyesMilian/cf-stats',
+    bullets: [
+      'Consumo de la API pública de Codeforces.',
+      'Visualización de rating y rendimiento en el navegador.',
+      'Despliegue público continuo.',
+    ],
+    accent: 'amber',
+  },
+  {
+    id: 'cp-library',
+    title: 'CP Algorithms Library',
+    category: 'Biblioteca de algoritmos',
+    summary: 'Colección reutilizable de estructuras y algoritmos en C++.',
+    description:
+      'Biblioteca personal de implementaciones de algoritmos y estructuras de datos para programación competitiva: árboles, grafos, hashing, ordenamiento y programación dinámica. Código organizado para reutilización rápida durante competencias.',
+    tech: ['C++', 'STL', 'Estructuras de datos', 'Algoritmos'],
+    repo: 'https://github.com/EricReyesMilian/cp-algorithms-library',
+    bullets: [
+      'Implementaciones probadas de algoritmos clásicos.',
+      'Estructuras de datos para resolver problemas de competencia.',
+      'Base del entrenamiento que me llevó a la final Caribe ICPC 2026.',
+    ],
+    accent: 'blue',
+  },
+  {
+    id: 'modelo-sir',
+    title: 'Modelo SIR',
+    category: 'Simulación · Python',
+    summary: 'Modelo epidemiológico SIR implementado y analizado en Jupyter Notebook.',
+    description:
+      'Simulación del modelo epidemiológico Susceptible–Infectado–Recuperado con Python, enfocada en entender la evolución de una epidemia y comunicar resultados mediante visualizaciones. Proyecto de 1 estrella en GitHub.',
+    tech: ['Python', 'Jupyter', 'NumPy', 'Matplotlib'],
+    repo: 'https://github.com/EricReyesMilian/Modelo-SIR',
+    bullets: [
+      'Implementación del sistema de ecuaciones diferenciales del modelo SIR.',
+      'Visualización de la evolución de las tres poblaciones.',
+      'Análisis de parámetros y escenarios.',
+    ],
+    accent: 'violet',
+  },
+]
+
+export const skillGroups = [
+  {
+    title: 'Lenguajes',
+    icon: 'code',
+    items: ['TypeScript', 'JavaScript', 'C++', 'C#', 'Python', 'SQL', 'Prolog'],
+  },
+  {
+    title: 'Backend & datos',
+    icon: 'server',
+    items: ['Node.js', 'Express', 'PostgreSQL', 'Supabase', 'Diseño de bases de datos', 'API REST'],
+  },
+  {
+    title: 'Frontend',
+    icon: 'layout',
+    items: ['React', 'HTML', 'CSS', 'Vite', 'Diseño responsive'],
+  },
+  {
+    title: 'Videojuegos & sistemas',
+    icon: 'gamepad',
+    items: ['Unity', '.NET', 'Simulación 3D', 'Lógica de gameplay', 'MINIX / sistemas operativos'],
+  },
+  {
+    title: 'Algoritmos',
+    icon: 'algorithm',
+    items: ['Estructuras de datos', 'Grafos', 'Programación dinámica', 'Hashing', 'Ordenamiento'],
+  },
+  {
+    title: 'Herramientas',
+    icon: 'tools',
+    items: ['Git', 'GitHub', 'Docker', 'Postman', 'Vercel'],
+  },
+]
+
+export const timeline = [
+  {
+    period: '2026',
+    title: 'Finalista Caribe — ICPC 2026',
+    org: 'ICPC Latin America Caribbean Regional',
+    description:
+      'Clasificado entre los finalistas de la región Caribe del Concurs Internacional de Programación Universitaria, una de las competencias de algoritmos más exigentes del mundo.',
+    type: 'achievement',
+  },
+  {
+    period: '2025 — Actualidad',
+    title: 'Desarrollo de producto web',
+    org: 'iPhone Universe · Proyecto privado',
+    description:
+      'Construcción de una aplicación web de ventas para una MIPYME cubana con React, TypeScript y Supabase: catálogo, ofertas, pedidos y reseñas.',
+    type: 'work',
+  },
+  {
+    period: '2024 — Actualidad',
+    title: 'Estudiante de Ciencias de la Computación',
+    org: 'Universidad de La Habana · MATCOM',
+    description:
+      '3er año. Formación en programación, estructuras de datos, bases de datos, arquitectura de computadoras y lenguajes de programación.',
+    type: 'education',
+  },
+  {
+    period: '2024 — 2025',
+    title: 'Proyectos de programación y videojuegos',
+    org: 'Attack on Maze · Pixel Wall-e · Modelo SIR',
+    description:
+      'Desarrollo de juegos en Unity/C#, intérprete de pixel art y simulación epidemiológica en Python. Más de 15 estrellas acumuladas en proyectos públicos.',
+    type: 'project',
+  },
+  {
+    period: '2025 — Actualidad',
+    title: 'Programación competitiva',
+    org: 'Codeforces · Figurante',
+    description:
+      'Rating 1258 (pupil) con máximo histórico de 1258. Entrenamiento constante en algoritmos y estructuras de datos en C++ y Python.',
+    type: 'achievement',
+  },
+]
+
+export const githubRepos = [
+  { name: 'AttackOnMaze', stars: 10, language: 'C#', url: 'https://github.com/EricReyesMilian/AttackOnMaze' },
+  { name: 'PixelWalleMatcom', stars: 4, language: 'C#', url: 'https://github.com/EricReyesMilian/PixelWalleMatcom' },
+  { name: 'Proyecto-SMIPS-2025-2026', stars: 2, language: 'Python', url: 'https://github.com/EricReyesMilian/Proyecto-SMIPS-2025-2026' },
+  { name: 'cp-algorithms-library', stars: 1, language: 'C++', url: 'https://github.com/EricReyesMilian/cp-algorithms-library' },
+  { name: 'Modelo-SIR', stars: 1, language: 'Jupyter', url: 'https://github.com/EricReyesMilian/Modelo-SIR' },
+]
