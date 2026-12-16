@@ -1,8 +1,8 @@
 export const profile = {
-  name: "Eric Reyes Milian",
-  role: "Desarrollador backend, web y de videojuegos",
+  name: "Eric Reyes Milián",
+  role: "Desarrollador fullstack y de videojuegos",
   education:
-    "Estudiante de 3er año de Ciencias de la Computación, Universidad de La Habana",
+    "Estudiante de 3er año de Ciencias de la Computación, MATCOM-Universidad de La Habana",
   tagline:
     "Construyo sistemas sólidos de principio a fin: del algoritmo a la interfaz.",
   location: "La Habana, Cuba",
@@ -13,7 +13,7 @@ export const profile = {
   codeforces: "https://codeforces.com/profile/figurante",
   avatar: "/images/eric-avatar.jpg",
   summary:
-    "Estudiante de 3er año de Ciencias de la Computación en la Universidad de La Habana. Me especializo en desarrollo backend, bases de datos y arquitectura de software, con experiencia en C#, C++, Python, TypeScript y Unity. Me muevo igual de cómodo diseñando una estructura de datos, modelando una base de datos o construyendo una interfaz web. Mi objetivo es aportar desde el primer día a equipos que valoren la lógica, el código limpio y la mejora continua.",
+    "Estudiante de 3er año de Ciencias de la Computación en la Universidad de La Habana, especializado en desarrollo fullstack. Mi parte favorita de un proyecto es planificar los sistemas: aplicar buenas prácticas de arquitectura para que el proyecto escale de verdad. Me gusta aprender y me adapto con facilidad a nuevas tecnologías. Mi tiempo libre lo dedico a programar videojuegos, y me encanta la docencia: he sido profesor de matemáticas en enseñanza media y alumno ayudante de Arquitectura de Computadoras. Competir en ICPC me dio buen manejo del trabajo bajo presión, la resolución de problemas y el trabajo en equipo.",
 };
 
 // Prueba social del hero. Cada forma identifica un logro.

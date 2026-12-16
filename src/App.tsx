@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowUp,
   ArrowUpRight,
@@ -19,53 +19,70 @@ import {
   Terminal,
   Trophy,
   X,
-} from 'lucide-react'
-import { Slideshow } from './Slideshow'
-import { contactNotes, githubRepos, profile, projects, proofs, skillGroups, timeline, type Project } from './data/content'
+} from "lucide-react";
+import { Slideshow } from "./Slideshow";
+import {
+  contactNotes,
+  githubRepos,
+  profile,
+  projects,
+  proofs,
+  skillGroups,
+  timeline,
+  type Project,
+} from "./data/content";
 
 const navLinks = [
-  { label: 'Sobre mí', id: 'sobre-mi' },
-  { label: 'Proyectos', id: 'proyectos' },
-  { label: 'Competitiva', id: 'competitiva' },
-  { label: 'Trayectoria', id: 'experiencia' },
-]
+  { label: "Sobre mí", id: "sobre-mi" },
+  { label: "Proyectos", id: "proyectos" },
+  { label: "Competitiva", id: "competitiva" },
+  { label: "Trayectoria", id: "experiencia" },
+];
 
-const spyIds = ['inicio', ...navLinks.map((link) => link.id), 'contacto']
+const spyIds = ["inicio", ...navLinks.map((link) => link.id), "contacto"];
 
-const mailto = `mailto:${profile.email}?subject=${encodeURIComponent('Oportunidad de desarrollo — Portfolio')}`
-const external = { target: '_blank', rel: 'noreferrer' } as const
+const mailto = `mailto:${profile.email}?subject=${encodeURIComponent("Oportunidad de desarrollo — Portfolio")}`;
+const external = { target: "_blank", rel: "noreferrer" } as const;
 
 const floatingIcons = [
-  { Icon: Lightbulb, color: 'yellow', top: '17%', left: '3.5%', depth: 12 },
-  { Icon: Route, color: 'red', top: '48%', left: '2.5%', depth: 8 },
-  { Icon: Terminal, color: 'blue', top: '74%', left: '4%', depth: 14 },
-  { Icon: Code2, color: 'blue', top: '18%', left: '93%', depth: 16 },
-  { Icon: Gamepad2, color: 'yellow', top: '55%', left: '94%', depth: 10 },
-]
+  { Icon: Lightbulb, color: "yellow", top: "17%", left: "3.5%", depth: 12 },
+  { Icon: Route, color: "red", top: "48%", left: "2.5%", depth: 8 },
+  { Icon: Terminal, color: "blue", top: "74%", left: "4%", depth: 14 },
+  { Icon: Code2, color: "blue", top: "18%", left: "93%", depth: 16 },
+  { Icon: Gamepad2, color: "yellow", top: "55%", left: "94%", depth: 10 },
+];
 
 /** Iconos flotantes del hero, con parallax suave solo con ratón y si hay movimiento permitido. */
 function HeroOrnaments() {
-  const ref = useRef<HTMLDivElement>(null)
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const element = ref.current
-    const canMove = window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches
-    if (!element || !canMove) return
+    const element = ref.current;
+    const canMove = window.matchMedia(
+      "(pointer: fine) and (prefers-reduced-motion: no-preference)",
+    ).matches;
+    if (!element || !canMove) return;
 
-    let frame = 0
+    let frame = 0;
     const onMove = (event: MouseEvent) => {
-      cancelAnimationFrame(frame)
+      cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        element.style.setProperty('--mouse-x', ((event.clientX / window.innerWidth - 0.5) * 2).toFixed(3))
-        element.style.setProperty('--mouse-y', ((event.clientY / window.innerHeight - 0.5) * 2).toFixed(3))
-      })
-    }
-    window.addEventListener('mousemove', onMove, { passive: true })
+        element.style.setProperty(
+          "--mouse-x",
+          ((event.clientX / window.innerWidth - 0.5) * 2).toFixed(3),
+        );
+        element.style.setProperty(
+          "--mouse-y",
+          ((event.clientY / window.innerHeight - 0.5) * 2).toFixed(3),
+        );
+      });
+    };
+    window.addEventListener("mousemove", onMove, { passive: true });
     return () => {
-      window.removeEventListener('mousemove', onMove)
-      cancelAnimationFrame(frame)
-    }
-  }, [])
+      window.removeEventListener("mousemove", onMove);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
 
   return (
     <div className="ornaments" ref={ref} aria-hidden="true">
@@ -73,135 +90,150 @@ function HeroOrnaments() {
         <span
           key={color + index}
           className={`floating-icon floating-icon--${color}`}
-          style={{ top, left, ['--depth' as string]: `${depth}px`, animationDelay: `${index * -1.3}s` }}
+          style={{
+            top,
+            left,
+            ["--depth" as string]: `${depth}px`,
+            animationDelay: `${index * -1.3}s`,
+          }}
         >
           <Icon size={26} strokeWidth={1.7} />
         </span>
       ))}
     </div>
-  )
+  );
 }
 
 /* Un solo relevo para toda la página: mueve un grupo de formas cada vez. */
-const accentSubscribers = new Set<() => void>()
-let accentTimer: number | undefined
+const accentSubscribers = new Set<() => void>();
+let accentTimer: number | undefined;
 
 function tickAccents() {
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const groups = [...accentSubscribers]
-    if (groups.length) groups[Math.floor(Math.random() * groups.length)]()
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const groups = [...accentSubscribers];
+    if (groups.length) groups[Math.floor(Math.random() * groups.length)]();
   }
-  accentTimer = window.setTimeout(tickAccents, 11000 + Math.random() * 6000)
+  accentTimer = window.setTimeout(tickAccents, 11000 + Math.random() * 6000);
 }
 
 function subscribeAccent(notify: () => void) {
-  accentSubscribers.add(notify)
-  if (accentTimer === undefined) accentTimer = window.setTimeout(tickAccents, 14000)
+  accentSubscribers.add(notify);
+  if (accentTimer === undefined)
+    accentTimer = window.setTimeout(tickAccents, 14000);
   return () => {
-    accentSubscribers.delete(notify)
+    accentSubscribers.delete(notify);
     if (accentSubscribers.size === 0 && accentTimer !== undefined) {
-      window.clearTimeout(accentTimer)
-      accentTimer = undefined
+      window.clearTimeout(accentTimer);
+      accentTimer = undefined;
     }
-  }
+  };
 }
 
 /** Círculo, cuadrado y triángulo ICPC repetidos en las tarjetas, como en la foto. */
 function CardAccents({ variant = 0 }: { variant?: number }) {
-  const ref = useRef<HTMLSpanElement>(null)
-  const [layout, setLayout] = useState(variant % 3)
-  const locked = useRef(false)
+  const ref = useRef<HTMLSpanElement>(null);
+  const [layout, setLayout] = useState(variant % 3);
+  const locked = useRef(false);
 
   const applyShuffle = useCallback(() => {
     setLayout((current) => {
-      const options = [0, 1, 2].filter((value) => value !== current)
-      return options[Math.floor(Math.random() * options.length)]
-    })
-  }, [])
+      const options = [0, 1, 2].filter((value) => value !== current);
+      return options[Math.floor(Math.random() * options.length)];
+    });
+  }, []);
 
-  const autoRef = useRef(applyShuffle)
-  autoRef.current = applyShuffle
+  const autoRef = useRef(applyShuffle);
+  autoRef.current = applyShuffle;
 
   // Un cambio por visita (o por temporizador): nunca repite la posición anterior.
   useEffect(() => {
-    const card = ref.current?.parentElement
-    if (!card) return
-    const unlock = () => { locked.current = false }
-    card.addEventListener('pointerleave', unlock)
-    const unsubscribe = subscribeAccent(() => autoRef.current())
+    const card = ref.current?.parentElement;
+    if (!card) return;
+    const unlock = () => {
+      locked.current = false;
+    };
+    card.addEventListener("pointerleave", unlock);
+    const unsubscribe = subscribeAccent(() => autoRef.current());
     return () => {
-      card.removeEventListener('pointerleave', unlock)
-      unsubscribe()
-    }
-  }, [])
+      card.removeEventListener("pointerleave", unlock);
+      unsubscribe();
+    };
+  }, []);
 
   const shuffle = () => {
-    if (locked.current) return
-    locked.current = true
-    applyShuffle()
-  }
+    if (locked.current) return;
+    locked.current = true;
+    applyShuffle();
+  };
 
   return (
-    <span ref={ref} className={`card-accents card-accents--${layout}`} aria-hidden="true">
+    <span
+      ref={ref}
+      className={`card-accents card-accents--${layout}`}
+      aria-hidden="true"
+    >
       <span className="shape shape--circle" onPointerEnter={shuffle} />
       <span className="shape shape--square" onPointerEnter={shuffle} />
       <span className="shape shape--triangle" onPointerEnter={shuffle} />
     </span>
-  )
+  );
 }
 
 function useScrollSpy(ids: string[]) {
-  const [active, setActive] = useState(ids[0])
+  const [active, setActive] = useState(ids[0]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries.find((entry) => entry.isIntersecting)
-        if (visible) setActive(visible.target.id)
+        const visible = entries.find((entry) => entry.isIntersecting);
+        if (visible) setActive(visible.target.id);
       },
-      { rootMargin: '-30% 0px -60% 0px' },
-    )
+      { rootMargin: "-30% 0px -60% 0px" },
+    );
     ids.forEach((id) => {
-      const el = document.getElementById(id)
-      if (el) observer.observe(el)
-    })
-    return () => observer.disconnect()
-  }, [ids])
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [ids]);
 
-  return active
+  return active;
 }
 
 function Brand() {
   return (
     <>
-      <span className="brand__mark" aria-hidden="true">ER</span>
+      <span className="brand__mark" aria-hidden="true">
+        ER
+      </span>
       <span className="brand__name">Eric Reyes</span>
     </>
-  )
+  );
 }
 
 function Navbar() {
-  const [scrolled, setScrolled] = useState(false)
-  const [open, setOpen] = useState(false)
-  const active = useScrollSpy(spyIds)
-  const close = () => setOpen(false)
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const active = useScrollSpy(spyIds);
+  const close = () => setOpen(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
-    if (!open) return
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open])
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) =>
+      event.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
-    <header className={`navbar ${scrolled || open ? 'navbar--solid' : ''}`}>
+    <header className={`navbar ${scrolled || open ? "navbar--solid" : ""}`}>
       <div className="container navbar__inner">
         <a href="#inicio" className="brand" onClick={close}>
           <Brand />
@@ -213,36 +245,44 @@ function Navbar() {
           onClick={() => setOpen(!open)}
           aria-expanded={open}
           aria-controls="menu"
-          aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
+          aria-label={open ? "Cerrar menú" : "Abrir menú"}
         >
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
 
-        <nav id="menu" className={`nav ${open ? 'nav--open' : ''}`} aria-label="Navegación principal">
+        <nav
+          id="menu"
+          className={`nav ${open ? "nav--open" : ""}`}
+          aria-label="Navegación principal"
+        >
           {navLinks.map((link) => (
             <a
               key={link.id}
               href={`#${link.id}`}
               className="nav__link"
-              aria-current={active === link.id ? 'location' : undefined}
+              aria-current={active === link.id ? "location" : undefined}
               onClick={close}
             >
               {link.label}
             </a>
           ))}
-          <a className="btn btn--primary btn--sm nav__cta" href="#contacto" onClick={close}>
+          <a
+            className="btn btn--primary btn--sm nav__cta"
+            href="#contacto"
+            onClick={close}
+          >
             Contacto
           </a>
         </nav>
       </div>
     </header>
-  )
+  );
 }
 
-const nameInitialColors = ['blue', 'red', 'yellow']
+const nameInitialColors = ["blue", "red", "yellow"];
 
 function Hero() {
-  const nameParts = profile.name.split(' ')
+  const nameParts = profile.name.split(" ");
 
   return (
     <section className="hero" id="inicio" aria-labelledby="hero-title">
@@ -254,14 +294,20 @@ function Hero() {
               <span className="status__dot" aria-hidden="true" />
               {profile.availability}
             </p>
-            <h1 id="hero-title" className="hero__name" aria-label={profile.name}>
+            <h1
+              id="hero-title"
+              className="hero__name"
+              aria-label={profile.name}
+            >
               {nameParts.map((word, index) => (
                 <span key={word}>
-                  <span className={`hero__initial hero__initial--${nameInitialColors[index % nameInitialColors.length]}`}>
+                  <span
+                    className={`hero__initial hero__initial--${nameInitialColors[index % nameInitialColors.length]}`}
+                  >
                     {word[0]}
                   </span>
                   {word.slice(1)}
-                  {index < nameParts.length - 1 ? ' ' : ''}
+                  {index < nameParts.length - 1 ? " " : ""}
                 </span>
               ))}
             </h1>
@@ -270,7 +316,9 @@ function Hero() {
             <p className="hero__education">{profile.education}.</p>
 
             <div className="actions">
-              <a href="#proyectos" className="btn btn--primary">Ver proyectos</a>
+              <a href="#proyectos" className="btn btn--primary">
+                Ver proyectos
+              </a>
               <a href={profile.github} {...external} className="btn btn--ghost">
                 <Github size={18} aria-hidden="true" /> GitHub
               </a>
@@ -280,14 +328,20 @@ function Hero() {
             </div>
 
             <p className="hero__print-contact">
-              {profile.email} | {profile.telegram} | {profile.github} | {profile.codeforces}
+              {profile.email} | {profile.telegram} | {profile.github} |{" "}
+              {profile.codeforces}
             </p>
           </div>
 
           <figure className="portrait">
             <span className="portrait__frame">
               <CardAccents variant={0} />
-              <img src={profile.avatar} alt={`Retrato de ${profile.name}`} width={340} height={340} />
+              <img
+                src={profile.avatar}
+                alt={`Retrato de ${profile.name}`}
+                width={340}
+                height={340}
+              />
             </span>
             <figcaption>
               <MapPin size={15} aria-hidden="true" /> {profile.location}
@@ -298,8 +352,15 @@ function Hero() {
         <ul className="proofs" aria-label="Logros principales">
           {proofs.map((proof) => (
             <li key={proof.label}>
-              <a className="proof" href={proof.href} {...(proof.href.startsWith('http') ? external : {})}>
-                <span className={`mark mark--${proof.shape}`} aria-hidden="true" />
+              <a
+                className="proof"
+                href={proof.href}
+                {...(proof.href.startsWith("http") ? external : {})}
+              >
+                <span
+                  className={`mark mark--${proof.shape}`}
+                  aria-hidden="true"
+                />
                 <span className="proof__value">{proof.value}</span>
                 <span className="proof__label">{proof.label}</span>
                 <span className="proof__detail">{proof.detail}</span>
@@ -309,7 +370,7 @@ function Hero() {
         </ul>
       </div>
     </section>
-  )
+  );
 }
 
 /** Línea gruesa y discontinua entre el hero y "De la idea al código". */
@@ -318,16 +379,24 @@ function CutDivider() {
     <div className="cut-divider" aria-hidden="true">
       <span className="cut-divider__line" />
     </div>
-  )
+  );
 }
 
-function SectionHeading({ id, title, description }: { id: string; title: string; description?: string }) {
+function SectionHeading({
+  id,
+  title,
+  description,
+}: {
+  id: string;
+  title: string;
+  description?: string;
+}) {
   return (
     <div className="section-heading">
       <h2 id={id}>{title}</h2>
       {description && <p>{description}</p>}
     </div>
-  )
+  );
 }
 
 function About() {
@@ -335,18 +404,17 @@ function About() {
     <section className="section" id="sobre-mi" aria-labelledby="about-title">
       <div className="container about">
         <div>
-          <SectionHeading id="about-title" title="De la idea al código, pasando por la lógica." />
+          <SectionHeading
+            id="about-title"
+            title="De la idea al código, pasando por la lógica."
+          />
           <div className="about__text">
             <p>{profile.summary}</p>
+
             <p>
-              La programación competitiva me entrenó para pensar con eficiencia: ser finalista caribeño de
-              ICPC 2026 y mantener un rating de 1258 en Codeforces no es solo un logro, es la forma en que
-              abordo cada problema técnico. En Unity he construido sistemas de juego completos, y en la web
-              he llevado un producto de e-commerce al navegador con React, TypeScript y Supabase.
-            </p>
-            <p>
-              Busco una oportunidad donde pueda aportar código limpio, curiosidad y responsabilidad, y donde
-              cada entrega sea una excusa para aprender algo nuevo.
+              Busco una oportunidad donde pueda aportar código limpio,
+              curiosidad y responsabilidad, y donde cada entrega sea una excusa
+              para aprender algo nuevo.
             </p>
           </div>
         </div>
@@ -358,54 +426,66 @@ function About() {
             {skillGroups.map((group) => (
               <div key={group.title}>
                 <dt>{group.title}</dt>
-                <dd>{group.items.join(', ')}</dd>
+                <dd>{group.items.join(", ")}</dd>
               </div>
             ))}
           </dl>
         </div>
       </div>
     </section>
-  )
+  );
 }
 
 function ProjectActions({ project }: { project: Project }) {
-  if (!project.demo && !project.repo) return null
+  if (!project.demo && !project.repo) return null;
 
   return (
     <div className="project__actions">
       {project.demo && (
-        <a href={project.demo} {...external} className="btn btn--primary btn--sm" aria-label={`Ver demo de ${project.title}`}>
+        <a
+          href={project.demo}
+          {...external}
+          className="btn btn--primary btn--sm"
+          aria-label={`Ver demo de ${project.title}`}
+        >
           <ExternalLink size={15} aria-hidden="true" /> Ver demo
         </a>
       )}
       {project.repo && (
-        <a href={project.repo} {...external} className="btn btn--ghost btn--sm" aria-label={`Ver código de ${project.title}`}>
+        <a
+          href={project.repo}
+          {...external}
+          className="btn btn--ghost btn--sm"
+          aria-label={`Ver código de ${project.title}`}
+        >
           <Github size={15} aria-hidden="true" /> Código
         </a>
       )}
     </div>
-  )
+  );
 }
 
 function TechList({ tech }: { tech: string[] }) {
   return (
     <ul className="tags" aria-label="Tecnologías">
-      {tech.map((item) => <li key={item}>{item}</li>)}
+      {tech.map((item) => (
+        <li key={item}>{item}</li>
+      ))}
     </ul>
-  )
+  );
 }
 
 function ProjectMedia({ project }: { project: Project }) {
-  const [image, setImage] = useState(project.image)
-  const current = project.gallery?.find((shot) => shot.src === image)
-  const isMobileShot = current?.label === 'Móvil'
+  const [image, setImage] = useState(project.image);
+  const current = project.gallery?.find((shot) => shot.src === image);
+  const isMobileShot = current?.label === "Móvil";
 
   if (project.slideshow && project.gallery) {
     return (
       <div className="project__media">
         <Slideshow shots={project.gallery} title={project.title} />
       </div>
-    )
+    );
   }
 
   return (
@@ -413,26 +493,53 @@ function ProjectMedia({ project }: { project: Project }) {
       <img
         src={image}
         alt={current?.alt ?? `Vista de ${project.title}`}
-        className={isMobileShot ? 'project__img project__img--contain' : 'project__img'}
-        style={project.imagePosition && !isMobileShot ? { objectPosition: project.imagePosition } : undefined}
+        className={
+          isMobileShot ? "project__img project__img--contain" : "project__img"
+        }
+        style={
+          project.imagePosition && !isMobileShot
+            ? { objectPosition: project.imagePosition }
+            : undefined
+        }
         loading="lazy"
       />
       {project.gallery && (
-        <div className="project__gallery" role="group" aria-label={`Capturas de ${project.title}`}>
+        <div
+          className="project__gallery"
+          role="group"
+          aria-label={`Capturas de ${project.title}`}
+        >
           {project.gallery.map((shot) => (
-            <button key={shot.src} type="button" aria-pressed={image === shot.src} onClick={() => setImage(shot.src)}>
+            <button
+              key={shot.src}
+              type="button"
+              aria-pressed={image === shot.src}
+              onClick={() => setImage(shot.src)}
+            >
               {shot.label}
             </button>
           ))}
         </div>
       )}
     </div>
-  )
+  );
 }
 
-function ProjectCard({ project, lead = false, reverse = false, variant = 0 }: { project: Project; lead?: boolean; reverse?: boolean; variant?: number }) {
+function ProjectCard({
+  project,
+  lead = false,
+  reverse = false,
+  variant = 0,
+}: {
+  project: Project;
+  lead?: boolean;
+  reverse?: boolean;
+  variant?: number;
+}) {
   return (
-    <article className={`project project--${project.accent} ${project.area === 'juegos' ? 'project--game' : ''} ${lead ? 'project--lead' : ''} ${reverse ? 'project--reverse' : ''}`}>
+    <article
+      className={`project project--${project.accent} ${project.area === "juegos" ? "project--game" : ""} ${lead ? "project--lead" : ""} ${reverse ? "project--reverse" : ""}`}
+    >
       <CardAccents variant={variant} />
       <ProjectMedia project={project} />
       <div className="project__body">
@@ -441,7 +548,9 @@ function ProjectCard({ project, lead = false, reverse = false, variant = 0 }: { 
         <p className="project__summary">{project.summary}</p>
         {lead && (
           <ul className="project__bullets">
-            {project.bullets.slice(0, 3).map((bullet) => <li key={bullet}>{bullet}</li>)}
+            {project.bullets.slice(0, 3).map((bullet) => (
+              <li key={bullet}>{bullet}</li>
+            ))}
           </ul>
         )}
         <TechList tech={project.tech} />
@@ -449,32 +558,41 @@ function ProjectCard({ project, lead = false, reverse = false, variant = 0 }: { 
           <summary>Detalles del proyecto</summary>
           <p>{project.description}</p>
           <ul className="project__bullets">
-            {project.bullets.slice(lead ? 3 : 0).map((bullet) => <li key={bullet}>{bullet}</li>)}
+            {project.bullets.slice(lead ? 3 : 0).map((bullet) => (
+              <li key={bullet}>{bullet}</li>
+            ))}
           </ul>
         </details>
         <ProjectActions project={project} />
       </div>
     </article>
-  )
+  );
 }
 
 const filters = [
-  { value: 'todos', label: 'Todos' },
-  { value: 'web', label: 'Web' },
-  { value: 'juegos', label: 'Juegos' },
-  { value: 'algoritmos', label: 'Algoritmos' },
-] as const
+  { value: "todos", label: "Todos" },
+  { value: "web", label: "Web" },
+  { value: "juegos", label: "Juegos" },
+  { value: "algoritmos", label: "Algoritmos" },
+] as const;
 
 function Projects() {
-  const [filter, setFilter] = useState<(typeof filters)[number]['value']>('todos')
+  const [filter, setFilter] =
+    useState<(typeof filters)[number]["value"]>("todos");
 
-  const visible = projects.filter((project) => filter === 'todos' || project.area === filter)
-  const leads = visible.filter((project) => project.lead)
-  const cards = visible.filter((project) => project.featured && !project.lead)
-  const rows = visible.filter((project) => !project.featured)
+  const visible = projects.filter(
+    (project) => filter === "todos" || project.area === filter,
+  );
+  const leads = visible.filter((project) => project.lead);
+  const cards = visible.filter((project) => project.featured && !project.lead);
+  const rows = visible.filter((project) => !project.featured);
 
   return (
-    <section className="section section--tinted" id="proyectos" aria-labelledby="projects-title">
+    <section
+      className="section section--tinted"
+      id="proyectos"
+      aria-labelledby="projects-title"
+    >
       <div className="container">
         <div className="projects__header">
           <SectionHeading
@@ -484,7 +602,12 @@ function Projects() {
           />
           <div className="filters" role="group" aria-label="Filtrar proyectos">
             {filters.map((item) => (
-              <button key={item.value} type="button" aria-pressed={filter === item.value} onClick={() => setFilter(item.value)}>
+              <button
+                key={item.value}
+                type="button"
+                aria-pressed={filter === item.value}
+                onClick={() => setFilter(item.value)}
+              >
                 {item.label}
               </button>
             ))}
@@ -492,12 +615,24 @@ function Projects() {
         </div>
 
         {leads.map((project, index) => (
-          <ProjectCard key={project.id} project={project} lead reverse={index % 2 === 1} variant={index % 3} />
+          <ProjectCard
+            key={project.id}
+            project={project}
+            lead
+            reverse={index % 2 === 1}
+            variant={index % 3}
+          />
         ))}
 
         {cards.length > 0 && (
           <div className="projects__grid">
-            {cards.map((project, index) => <ProjectCard key={project.id} project={project} variant={(index + 1) % 3} />)}
+            {cards.map((project, index) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                variant={(index + 1) % 3}
+              />
+            ))}
           </div>
         )}
 
@@ -531,7 +666,9 @@ function Projects() {
                   <span>{repo.language}</span>
                   <span className="repos__stars">
                     <Star size={13} aria-hidden="true" /> {repo.stars}
-                    <span className="sr-only">{repo.stars === 1 ? ' estrella' : ' estrellas'}</span>
+                    <span className="sr-only">
+                      {repo.stars === 1 ? " estrella" : " estrellas"}
+                    </span>
                   </span>
                 </a>
               </li>
@@ -540,14 +677,18 @@ function Projects() {
         </div>
       </div>
     </section>
-  )
+  );
 }
 
 function Competitive() {
-  const library = projects.find((project) => project.id === 'cp-library')
+  const library = projects.find((project) => project.id === "cp-library");
 
   return (
-    <section className="section" id="competitiva" aria-labelledby="competitive-title">
+    <section
+      className="section"
+      id="competitiva"
+      aria-labelledby="competitive-title"
+    >
       <div className="container">
         <SectionHeading
           id="competitive-title"
@@ -564,8 +705,8 @@ function Competitive() {
               <span>ICPC 2026</span>
             </h3>
             <p>
-              ICPC Latin America Caribbean Regional, una de las competencias universitarias de algoritmos más
-              prestigiosas del mundo.
+              ICPC Latin America Caribbean Regional, una de las competencias
+              universitarias de algoritmos más prestigiosas del mundo.
             </p>
           </article>
 
@@ -575,24 +716,29 @@ function Competitive() {
             <h3>Rating en Codeforces</h3>
             <p className="contest__rating">1258</p>
             <p>Rango Pupil. Máximo histórico: 1258.</p>
-            <a href={profile.codeforces} {...external} className="btn btn--ghost">
+            <a
+              href={profile.codeforces}
+              {...external}
+              className="btn btn--ghost"
+            >
               Ver @figurante <ArrowUpRight size={16} aria-hidden="true" />
             </a>
           </article>
         </div>
 
         <p className="contest__base">
-          <strong>Base algorítmica:</strong> grafos, árboles, hashing, ordenamiento y programación dinámica en C++ y
-          Python.{' '}
+          <strong>Base algorítmica:</strong> grafos, árboles, hashing,
+          ordenamiento y programación dinámica en C++ y Python.{" "}
           {library?.repo && (
             <a href={library.repo} {...external} className="text-link">
-              Ver mi biblioteca de algoritmos <ArrowUpRight size={15} aria-hidden="true" />
+              Ver mi biblioteca de algoritmos{" "}
+              <ArrowUpRight size={15} aria-hidden="true" />
             </a>
           )}
         </p>
       </div>
     </section>
-  )
+  );
 }
 
 const timelineIcons = {
@@ -600,11 +746,15 @@ const timelineIcons = {
   work: BriefcaseBusiness,
   education: GraduationCap,
   project: Gamepad2,
-}
+};
 
 function Experience() {
   return (
-    <section className="section section--tinted" id="experiencia" aria-labelledby="experience-title">
+    <section
+      className="section section--tinted"
+      id="experiencia"
+      aria-labelledby="experience-title"
+    >
       <div className="container experience">
         <div>
           <SectionHeading
@@ -612,53 +762,69 @@ function Experience() {
             title="Hitos que explican mi progreso."
             description="Formación, competencias y proyectos que han construido mi criterio técnico."
           />
-          <button type="button" onClick={() => window.print()} className="btn btn--ghost print-button">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="btn btn--ghost print-button"
+          >
             <Printer size={18} aria-hidden="true" /> Imprimir o guardar en PDF
           </button>
         </div>
 
         <ol className="timeline">
           {timeline.map((item) => {
-            const Icon = timelineIcons[item.type as keyof typeof timelineIcons]
+            const Icon = timelineIcons[item.type as keyof typeof timelineIcons];
             return (
-              <li className={`timeline__item timeline__item--${item.type}`} key={item.title}>
-                <span className="timeline__marker" aria-hidden="true"><Icon size={15} /></span>
+              <li
+                className={`timeline__item timeline__item--${item.type}`}
+                key={item.title}
+              >
+                <span className="timeline__marker" aria-hidden="true">
+                  <Icon size={15} />
+                </span>
                 <p className="timeline__period">{item.period}</p>
                 <h3>{item.title}</h3>
                 <p className="timeline__org">{item.org}</p>
                 <p>{item.description}</p>
               </li>
-            )
+            );
           })}
         </ol>
       </div>
     </section>
-  )
+  );
 }
 
 function ContactOrbit() {
-  const [step, setStep] = useState(0)
-  const [phase, setPhase] = useState<'idle' | 'in' | 'out'>('idle')
-  const [fast, setFast] = useState(false)
-  const timers = useRef<number[]>([])
+  const [step, setStep] = useState(0);
+  const [phase, setPhase] = useState<"idle" | "in" | "out">("idle");
+  const [fast, setFast] = useState(false);
+  const timers = useRef<number[]>([]);
 
-  useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), [])
+  useEffect(
+    () => () => timers.current.forEach((id) => window.clearTimeout(id)),
+    [],
+  );
 
   const handleClick = () => {
-    if (phase !== 'idle') return
-    setFast(true)
-    setPhase('in')
-    timers.current.push(window.setTimeout(() => {
-      setStep((current) => (current + 1) % contactNotes.length)
-      setPhase('out')
-    }, 380))
-    timers.current.push(window.setTimeout(() => {
-      setPhase('idle')
-      setFast(false)
-    }, 1100))
-  }
+    if (phase !== "idle") return;
+    setFast(true);
+    setPhase("in");
+    timers.current.push(
+      window.setTimeout(() => {
+        setStep((current) => (current + 1) % contactNotes.length);
+        setPhase("out");
+      }, 380),
+    );
+    timers.current.push(
+      window.setTimeout(() => {
+        setPhase("idle");
+        setFast(false);
+      }, 1100),
+    );
+  };
 
-  const shapes = ['circle', 'square', 'triangle']
+  const shapes = ["circle", "square", "triangle"];
 
   return (
     <div className="orbit">
@@ -666,20 +832,23 @@ function ContactOrbit() {
         <span className="orbit__pulse">
           <button
             type="button"
-            className={`orbit__shape ${fast ? 'orbit__shape--fast' : ''}`}
+            className={`orbit__shape ${fast ? "orbit__shape--fast" : ""}`}
             onClick={handleClick}
             aria-label="Cambiar figura y frases"
           >
             {shapes.map((shape, index) => (
               <span
                 key={shape}
-                className={`orbit__figure orbit__figure--${shape} ${step % shapes.length === index ? 'orbit__figure--active' : ''}`}
+                className={`orbit__figure orbit__figure--${shape} ${step % shapes.length === index ? "orbit__figure--active" : ""}`}
               />
             ))}
           </button>
         </span>
       </span>
-      <div className={`orbit__notes orbit__notes--${phase} orbit__notes--${shapes[step % shapes.length]}`} aria-live="polite">
+      <div
+        className={`orbit__notes orbit__notes--${phase} orbit__notes--${shapes[step % shapes.length]}`}
+        aria-live="polite"
+      >
         {contactNotes[step].map((note, index) => (
           <p key={index} className={`orbit__note orbit__note--${index}`}>
             <span className="orbit__note-text">{note}</span>
@@ -687,12 +856,16 @@ function ContactOrbit() {
         ))}
       </div>
     </div>
-  )
+  );
 }
 
 function Contact() {
   return (
-    <section className="section contact" id="contacto" aria-labelledby="contact-title">
+    <section
+      className="section contact"
+      id="contacto"
+      aria-labelledby="contact-title"
+    >
       <div className="container contact__inner">
         <ContactOrbit />
         <div className="contact__copy">
@@ -713,74 +886,91 @@ function Contact() {
         </div>
       </div>
     </section>
-  )
+  );
 }
 
 function Footer() {
   return (
     <footer className="footer">
       <div className="container footer__inner">
-        <div className="brand"><Brand /></div>
-        <p>Construido con React + TypeScript. Diseñado para mostrar trabajo, no solo palabras.</p>
+        <div className="brand">
+          <Brand />
+        </div>
+        <p>
+          Construido con React + TypeScript. Diseñado para mostrar trabajo, no
+          solo palabras.
+        </p>
         <div className="footer__links">
-          <a href={profile.github} {...external} aria-label="GitHub"><Github size={18} /></a>
-          <a href={profile.codeforces} {...external} aria-label="Codeforces"><Trophy size={18} /></a>
-          <a href={profile.telegram} {...external} aria-label="Telegram"><Send size={18} /></a>
-          <a href={`mailto:${profile.email}`} aria-label="Email"><Mail size={18} /></a>
+          <a href={profile.github} {...external} aria-label="GitHub">
+            <Github size={18} />
+          </a>
+          <a href={profile.codeforces} {...external} aria-label="Codeforces">
+            <Trophy size={18} />
+          </a>
+          <a href={profile.telegram} {...external} aria-label="Telegram">
+            <Send size={18} />
+          </a>
+          <a href={`mailto:${profile.email}`} aria-label="Email">
+            <Mail size={18} />
+          </a>
         </div>
       </div>
     </footer>
-  )
+  );
 }
 
 function BackToTop() {
-  const [visible, setVisible] = useState(false)
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 600)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+    const onScroll = () => setVisible(window.scrollY > 600);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <button
       type="button"
-      className={`back-to-top ${visible ? 'back-to-top--visible' : ''}`}
+      className={`back-to-top ${visible ? "back-to-top--visible" : ""}`}
       onClick={() => window.scrollTo({ top: 0 })}
       aria-label="Volver arriba"
     >
       <ArrowUp size={18} />
     </button>
-  )
+  );
 }
 
 function App() {
   // Evita que el navegador restaure el scroll al recargar: siempre empezar arriba.
   useEffect(() => {
-    const previous = window.history.scrollRestoration
-    window.history.scrollRestoration = 'manual'
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
 
     const toTop = () => {
-      if (window.location.hash) return
-      const root = document.documentElement
-      const behavior = root.style.scrollBehavior
-      root.style.scrollBehavior = 'auto'
-      window.scrollTo(0, 0)
-      requestAnimationFrame(() => { root.style.scrollBehavior = behavior })
-    }
+      if (window.location.hash) return;
+      const root = document.documentElement;
+      const behavior = root.style.scrollBehavior;
+      root.style.scrollBehavior = "auto";
+      window.scrollTo(0, 0);
+      requestAnimationFrame(() => {
+        root.style.scrollBehavior = behavior;
+      });
+    };
 
-    toTop()
-    window.addEventListener('pageshow', toTop)
+    toTop();
+    window.addEventListener("pageshow", toTop);
     return () => {
-      window.removeEventListener('pageshow', toTop)
-      window.history.scrollRestoration = previous
-    }
-  }, [])
+      window.removeEventListener("pageshow", toTop);
+      window.history.scrollRestoration = previous;
+    };
+  }, []);
 
   return (
     <>
-      <a href="#contenido" className="skip-link">Saltar al contenido</a>
+      <a href="#contenido" className="skip-link">
+        Saltar al contenido
+      </a>
       <Navbar />
       <main id="contenido" tabIndex={-1}>
         <Hero />
@@ -798,7 +988,7 @@ function App() {
       <Footer />
       <BackToTop />
     </>
-  )
+  );
 }
 
-export default App
+export default App;
