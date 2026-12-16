@@ -357,11 +357,19 @@ export const timeline = [
     type: "work",
   },
   {
-    period: "2024 — Actualidad",
-    title: "Estudiante de Ciencias de la Computación",
+    period: "Sep 2026 — Actualidad",
+    title: "3er año · Semestre I",
     org: "Universidad de La Habana · MATCOM",
     description:
-      "3er año. Formación en programación, estructuras de datos, bases de datos, arquitectura de computadoras y lenguajes de programación.",
+      "Redes de Computadoras, Programación Declarativa, Estadística, Ingeniería de Software, Modelos de Optimización y Bases de Datos II.",
+    type: "education",
+  },
+  {
+    period: "Sep 2025 — Ene 2026",
+    title: "2do año",
+    org: "Universidad de La Habana · MATCOM",
+    description:
+      "Estructuras de Datos y Algoritmos, Matemática Discreta, Arquitectura de Computadoras, Ecuaciones Diferenciales, Bases de Datos I, Sistemas Operativos, Probabilidades, Ordinarias y Matemática Numérica.",
     type: "education",
   },
   {
@@ -379,6 +387,13 @@ export const timeline = [
     description:
       "Rating 1258 (pupil) con máximo histórico de 1258. Entrenamiento constante en algoritmos y estructuras de datos en C++ y Python.",
     type: "achievement",
+  },
+  {
+    period: "Sep 2024 — Jun 2025",
+    title: "1er año",
+    org: "Universidad de La Habana · MATCOM",
+    description: "Lógica, Álgebra, Análisis Matemático y Programación.",
+    type: "education",
   },
 ];
 
