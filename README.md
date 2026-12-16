@@ -1,6 +1,8 @@
 # Eric Reyes Milian — Portfolio Online
 
-Portafolio profesional en React + TypeScript + Vite, optimized para reclutadores: propuesta de valor clara arriba, proyectos con evidencia, logros verificables, stack técnico, trayectoria y CTA de contacto.
+Portafolio profesional en React + TypeScript + Vite, optimizado para reclutadores: propuesta de valor clara arriba, proyectos con evidencia, logros verificables, stack técnico, trayectoria y CTA de contacto.
+
+Estilo: fondo blanco con cuadrícula gris fina, ornamentos geométricos e iconos flotantes que reaccionan al mouse, con paleta desaturada amarillo/rojo/azul inspirada en ICPC.
 
 ## Datos integrados
 
@@ -8,7 +10,7 @@ Portafolio profesional en React + TypeScript + Vite, optimized para reclutadores
 - Rating y handle de [Codeforces](https://codeforces.com/profile/figurante) obtenidos desde la API pública (1258, Pupil).
 - Finalista Caribe ICPC 2026.
 - iPhone Universe: demo pública y capturas del producto (repositorio privado).
-- Proyectos: Attack on Maze, Pixel Wall-e, cp-algorithms-library, Modelo SIR y CF Stats.
+- Proyectos: Astarship, iPhone Universe, Attack on Maze, Pixel Wall-e, cp-algorithms-library, Modelo SIR y CF Stats.
 - Contacto: Telegram `@ericreyes19` y `ericreyesmilian05@gmail.com`.
 
 ## Comandos

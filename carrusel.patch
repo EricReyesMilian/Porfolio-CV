@@ -1,0 +1,240 @@
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -20,6 +20,7 @@
+   Trophy,
+   X,
+ } from 'lucide-react'
++import { Slideshow } from './Slideshow'
+ import { githubRepos, profile, projects, proofs, skillGroups, timeline, type Project } from './data/content'
+ 
+ const navLinks = [
+@@ -307,6 +308,14 @@
+   const current = project.gallery?.find((shot) => shot.src === image)
+   const isMobileShot = current?.label === 'Móvil'
+ 
++  if (project.slideshow && project.gallery) {
++    return (
++      <div className="project__media">
++        <Slideshow shots={project.gallery} title={project.title} />
++      </div>
++    )
++  }
++
+   return (
+     <div className="project__media">
+       <img
+--- a/src/Slideshow.tsx
++++ b/src/Slideshow.tsx
+@@ -0,0 +1,117 @@
++import { useEffect, useRef, useState } from 'react'
++import { Pause, Play } from 'lucide-react'
++import type { Shot } from './data/content'
++
++/** Segundos que permanece cada foto. Los videos se reproducen completos. */
++const PHOTO_SECONDS = 3
++
++export function Slideshow({ shots, title }: { shots: Shot[]; title: string }) {
++  const [index, setIndex] = useState(0)
++  const [paused, setPaused] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
++  const [inView, setInView] = useState(false)
++  const root = useRef<HTMLDivElement>(null)
++  const videos = useRef<(HTMLVideoElement | null)[]>([])
++  const touchStart = useRef<number | null>(null)
++
++  const running = inView && !paused
++  const current = shots[index]
++  const go = (next: number) => setIndex((next + shots.length) % shots.length)
++
++  // Solo avanza cuando el carrusel está a la vista
++  useEffect(() => {
++    if (!root.current) return
++    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.35 })
++    observer.observe(root.current)
++    return () => observer.disconnect()
++  }, [])
++
++  useEffect(() => {
++    videos.current.forEach((video, i) => {
++      if (!video) return
++      if (i !== index) {
++        video.pause()
++        video.currentTime = 0
++      } else if (running) {
++        video.play().catch(() => {})
++      } else {
++        video.pause()
++      }
++    })
++  }, [index, running])
++
++  return (
++    <div
++      className="slideshow"
++      ref={root}
++      role="group"
++      aria-roledescription="carrusel"
++      aria-label={`Capturas de ${title}`}
++      onPointerDown={(event) => {
++        touchStart.current = event.pointerType === 'touch' ? event.clientX : null
++      }}
++      onPointerUp={(event) => {
++        if (touchStart.current === null) return
++        const delta = event.clientX - touchStart.current
++        if (Math.abs(delta) > 40) go(index + (delta < 0 ? 1 : -1))
++        touchStart.current = null
++      }}
++    >
++      {shots.map((shot, i) => {
++        const className = `slideshow__slide ${i === index ? 'slideshow__slide--active' : ''}`
++        return shot.video ? (
++          <video
++            key={shot.src}
++            ref={(element) => {
++              videos.current[i] = element
++            }}
++            className={className}
++            src={shot.src}
++            poster={shot.video.poster}
++            aria-label={shot.alt}
++            aria-hidden={i !== index}
++            muted
++            playsInline
++            preload="metadata"
++          />
++        ) : (
++          <img key={shot.src} className={className} src={shot.src} alt={shot.alt ?? shot.label} aria-hidden={i !== index} loading="lazy" />
++        )
++      })}
++
++      <div className="slideshow__bar">
++        <div className="slideshow__caption">
++          <span key={index}>{current.label}</span>
++          <button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? 'Reanudar carrusel' : 'Pausar carrusel'}>
++            {paused ? <Play size={15} /> : <Pause size={15} />}
++          </button>
++        </div>
++        <div className="slideshow__steps">
++          {shots.map((shot, i) => (
++            <button
++              key={shot.src}
++              type="button"
++              className={i < index ? 'slideshow__step slideshow__step--done' : 'slideshow__step'}
++              onClick={() => go(i)}
++              aria-label={`Ver ${shot.label}`}
++              aria-current={i === index}
++            >
++              <span>
++                {i === index && (
++                  <i
++                    key={index}
++                    className="slideshow__fill"
++                    style={{
++                      animationDuration: `${shot.video?.seconds ?? PHOTO_SECONDS}s`,
++                      animationPlayState: running ? 'running' : 'paused',
++                    }}
++                    onAnimationEnd={() => go(index + 1)}
++                  />
++                )}
++              </span>
++            </button>
++          ))}
++        </div>
++      </div>
++    </div>
++  )
++}
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -198,6 +198,23 @@
+   .project--reverse { grid-template-columns: 1fr 1.2fr; }
+   .project--reverse .project__media { order: 2; border-right: 0; border-left: 1px solid var(--line); }
+ }
++/* Carrusel: fundido cruzado con un leve acercamiento */
++.slideshow { position: absolute; inset: 0; overflow: hidden; background: var(--ink); touch-action: pan-y; }
++.slideshow__slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.07); transition: opacity 0.9s ease, transform 0s linear 0.9s; }
++.slideshow__slide--active { opacity: 1; transform: scale(1); transition: opacity 0.9s ease, transform 3.9s cubic-bezier(0.2, 0.6, 0.2, 1); }
++.slideshow__bar { position: absolute; inset: auto 0 0; padding: 36px 14px 6px; background: linear-gradient(transparent, rgba(11, 16, 32, 0.78)); color: #fff; }
++.slideshow__caption { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
++.slideshow__caption span { font-size: 14px; font-weight: 600; line-height: 1.35; animation: caption-in 0.6s ease both; }
++.slideshow__caption button { display: grid; flex-shrink: 0; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #fff; color: var(--ink); }
++.slideshow__steps { display: flex; gap: 6px; }
++.slideshow__step { flex: 1; height: 24px; padding: 0; border: 0; background: none; }
++.slideshow__step span { display: block; height: 4px; overflow: hidden; border-radius: 4px; background: rgba(255, 255, 255, 0.4); }
++.slideshow__step--done span { background: #fff; }
++.slideshow__fill { display: block; width: 100%; height: 100%; background: var(--yellow); transform-origin: left; animation: step-fill linear forwards; }
++.slideshow :focus-visible { outline-color: #fff; }
++@keyframes step-fill { from { transform: scaleX(0); } }
++@keyframes caption-in { from { opacity: 0; transform: translateY(6px); } }
++
+ .project__gallery { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+ .project__gallery button { min-height: 28px; padding: 2px 10px; border: 0; border-radius: 6px; background: none; font-size: 12px; font-weight: 600; }
+ .project__gallery button[aria-pressed='true'] { background: var(--ink); color: #fff; }
+@@ -331,6 +348,8 @@
+   .projects__grid, .repos ul { grid-template-columns: minmax(0, 1fr); }
+   .project--lead .project__body { padding: var(--space-3); }
+   .project--lead h3 { font-size: 23px; }
++  .project--lead .project__media { aspect-ratio: 16 / 11; }
++  .slideshow__bar { padding: 24px 12px 4px; }
+   .filters { width: 100%; }
+   .filters button { flex: 1 0 auto; padding-inline: 8px; }
+   .stack dl > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+@@ -339,7 +358,9 @@
+ 
+ @media (prefers-reduced-motion: reduce) {
+   html { scroll-behavior: auto; }
+-  *, *::before, *::after { animation: none !important; transition: none !important; }
++  *:not(.slideshow__fill), *::before, *::after { animation: none !important; transition: none !important; }
++  /* El carrusel empieza en pausa; la barra de progreso queda exenta para poder reanudarlo */
++  .slideshow__slide { transform: none; }
+ }
+ 
+ /* ---------- Impresión: CV de una columna ---------- */
+--- a/src/data/content.ts
++++ b/src/data/content.ts
+@@ -39,6 +39,14 @@
+   },
+ ] as const
+ 
++export type Shot = {
++  src: string
++  label: string
++  alt?: string
++  /** Si es un video: imagen de portada y duración en segundos. */
++  video?: { poster: string; seconds: number }
++}
++
+ export type Project = {
+   id: string
+   title: string
+@@ -48,7 +56,9 @@
+   description: string
+   tech: string[]
+   image?: string
+-  gallery?: { src: string; label: string; alt?: string }[]
++  gallery?: Shot[]
++  /** La galería avanza sola, como carrusel. */
++  slideshow?: boolean
+   demo?: string
+   repo?: string
+   featured?: boolean
+@@ -117,9 +127,19 @@
+     image: '/images/traveler-isla.webp',
+     gallery: [
+       { src: '/images/traveler-isla.webp', label: 'Isla', alt: 'Traveler: isla con una casa, un cofre, palmeras y un barco atracado' },
++      { src: '/images/traveler-casa.webp', label: 'Casa', alt: 'Traveler: dos personajes junto a una casa rosada' },
++      { src: '/images/traveler-cofre.webp', label: 'Cofre', alt: 'Traveler: dos personajes con llaves junto a un cofre con dos cerraduras' },
+       { src: '/images/traveler-barco.webp', label: 'Barco', alt: 'Traveler: barco pirata navegando y dejando estela en el mar' },
+-      { src: '/images/traveler-agua.webp', label: 'Mar', alt: 'Traveler: mar abierto entre dos islas de arena' },
++      { src: '/images/traveler-atardecer.webp', label: 'Atardecer', alt: 'Traveler: isla cubierta de flores sobre un mar anaranjado' },
++      { src: '/images/traveler-agua.webp', label: 'Mar abierto', alt: 'Traveler: mar abierto entre dos islas de arena' },
++      {
++        src: '/videos/traveler-oceano.mp4',
++        label: 'Océano en el editor de Unity',
++        alt: 'Video del editor de Unity: el océano se genera por bloques alrededor de la cámara al moverse',
++        video: { poster: '/images/traveler-oceano.webp', seconds: 9.2 },
++      },
+     ],
++    slideshow: true,
+     featured: true,
+     lead: true,
+     bullets: [
