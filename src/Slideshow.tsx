@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import type { Shot } from "./data/content";
+import { useI18n } from "./i18n";
 
 /** Segundos que permanece cada foto. Los videos se reproducen completos. */
 const PHOTO_SECONDS = 3;
 
 export function Slideshow({ shots, title }: { shots: Shot[]; title: string }) {
+  const { t } = useI18n();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -49,8 +51,8 @@ export function Slideshow({ shots, title }: { shots: Shot[]; title: string }) {
       className="slideshow"
       ref={root}
       role="group"
-      aria-roledescription="carrusel"
-      aria-label={`Capturas de ${title}`}
+      aria-roledescription={t("carrusel")}
+      aria-label={`${t("Capturas de")} ${title}`}
       onPointerDown={(event) => {
         touchStart.current =
           event.pointerType === "touch" ? event.clientX : null;
@@ -97,7 +99,7 @@ export function Slideshow({ shots, title }: { shots: Shot[]; title: string }) {
           <button
             type="button"
             onClick={() => setPaused(!paused)}
-            aria-label={paused ? "Reanudar carrusel" : "Pausar carrusel"}
+            aria-label={t(paused ? "Reanudar carrusel" : "Pausar carrusel")}
           >
             {paused ? <Play size={15} /> : <Pause size={15} />}
           </button>
@@ -113,7 +115,7 @@ export function Slideshow({ shots, title }: { shots: Shot[]; title: string }) {
                   : "slideshow__step"
               }
               onClick={() => go(i)}
-              aria-label={`Ver ${shot.label}`}
+              aria-label={`${t("Ver")} ${shot.label}`}
               aria-current={i === index}
             >
               <span>

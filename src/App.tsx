@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   ArrowUp,
   ArrowUpRight,
@@ -7,6 +13,7 @@ import {
   ExternalLink,
   Gamepad2,
   Github,
+  Globe,
   GraduationCap,
   Lightbulb,
   Mail,
@@ -22,15 +29,14 @@ import {
 } from "lucide-react";
 import { Slideshow } from "./Slideshow";
 import {
-  contactNotes,
-  githubRepos,
-  profile,
-  projects,
-  proofs,
-  skillGroups,
-  timeline,
-  type Project,
-} from "./data/content";
+  buildTimelinePath,
+  buildVerticalTimelinePath,
+  type Point,
+} from "./timelinePath";
+import { techIcons } from "./data/techIcons";
+import { profile } from "./data/content";
+import type { Project } from "./data/content";
+import { LanguageProvider, useI18n } from "./i18n";
 
 const navLinks = [
   { label: "Sobre mí", id: "sobre-mi" },
@@ -113,13 +119,13 @@ function tickAccents() {
     const groups = [...accentSubscribers];
     if (groups.length) groups[Math.floor(Math.random() * groups.length)]();
   }
-  accentTimer = window.setTimeout(tickAccents, 11000 + Math.random() * 6000);
+  accentTimer = window.setTimeout(tickAccents, 1800 + Math.random() * 1200);
 }
 
 function subscribeAccent(notify: () => void) {
   accentSubscribers.add(notify);
   if (accentTimer === undefined)
-    accentTimer = window.setTimeout(tickAccents, 14000);
+    accentTimer = window.setTimeout(tickAccents, 2400);
   return () => {
     accentSubscribers.delete(notify);
     if (accentSubscribers.size === 0 && accentTimer !== undefined) {
@@ -215,6 +221,7 @@ function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const active = useScrollSpy(spyIds);
+  const { lang, setLang, t } = useI18n();
   const close = () => setOpen(false);
 
   useEffect(() => {
@@ -245,7 +252,7 @@ function Navbar() {
           onClick={() => setOpen(!open)}
           aria-expanded={open}
           aria-controls="menu"
-          aria-label={open ? "Cerrar menú" : "Abrir menú"}
+          aria-label={t(open ? "Cerrar menú" : "Abrir menú")}
         >
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
@@ -253,7 +260,7 @@ function Navbar() {
         <nav
           id="menu"
           className={`nav ${open ? "nav--open" : ""}`}
-          aria-label="Navegación principal"
+          aria-label={t("Navegación principal")}
         >
           {navLinks.map((link) => (
             <a
@@ -263,7 +270,7 @@ function Navbar() {
               aria-current={active === link.id ? "location" : undefined}
               onClick={close}
             >
-              {link.label}
+              {t(link.label)}
             </a>
           ))}
           <a
@@ -271,8 +278,19 @@ function Navbar() {
             href="#contacto"
             onClick={close}
           >
-            Contacto
+            {t("Contacto")}
           </a>
+          <button
+            type="button"
+            className="lang-toggle"
+            onClick={() => setLang(lang === "es" ? "en" : "es")}
+            aria-label={
+              lang === "es" ? "Switch to English" : "Cambiar a español"
+            }
+          >
+            <Globe size={16} aria-hidden="true" />
+            {lang === "es" ? "EN" : "ES"}
+          </button>
         </nav>
       </div>
     </header>
@@ -282,6 +300,8 @@ function Navbar() {
 const nameInitialColors = ["blue", "red", "yellow"];
 
 function Hero() {
+  const { content, t } = useI18n();
+  const { profile, proofs } = content;
   const nameParts = profile.name.split(" ");
 
   return (
@@ -317,7 +337,7 @@ function Hero() {
 
             <div className="actions">
               <a href="#proyectos" className="btn btn--primary">
-                Ver proyectos
+                {t("Ver proyectos")}
               </a>
               <a href={profile.github} {...external} className="btn btn--ghost">
                 <Github size={18} aria-hidden="true" /> GitHub
@@ -338,7 +358,7 @@ function Hero() {
               <CardAccents variant={0} />
               <img
                 src={profile.avatar}
-                alt={`Retrato de ${profile.name}`}
+                alt={`${t("Retrato de")} ${profile.name}`}
                 width={340}
                 height={340}
               />
@@ -349,7 +369,7 @@ function Hero() {
           </figure>
         </div>
 
-        <ul className="proofs" aria-label="Logros principales">
+        <ul className="proofs" aria-label={t("Logros principales")}>
           {proofs.map((proof) => (
             <li key={proof.label}>
               <a
@@ -399,29 +419,93 @@ function SectionHeading({
   );
 }
 
-function About() {
+const backdropTones = ["blue", "red", "yellow"] as const;
+
+/** Número pseudoaleatorio estable (0–1): el fondo es idéntico en cada carga. */
+function seeded(seed: number) {
+  const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+  return value - Math.floor(value);
+}
+
+/** Cuadrícula de 7 × 3 con desplazamiento aleatorio para que no se vea ordenada. */
+const BACKDROP_COLUMNS = 7;
+const BACKDROP_ROWS = Math.ceil(techIcons.length / BACKDROP_COLUMNS);
+
+const backdropItems = techIcons.map((icon, index) => {
+  const column = index % BACKDROP_COLUMNS;
+  const row = Math.floor(index / BACKDROP_COLUMNS);
+  const r = (offset: number) => seeded(index * 7 + offset);
+  return {
+    ...icon,
+    tone: backdropTones[index % backdropTones.length],
+    left: ((column + 0.5 + (r(1) - 0.5) * 0.7) / BACKDROP_COLUMNS) * 100,
+    top: ((row + 0.5 + (r(2) - 0.5) * 0.7) / BACKDROP_ROWS) * 100,
+    size: 38 + r(3) * 34,
+    tilt: (r(4) - 0.5) * 28,
+    duration: 11 + r(5) * 8,
+    delay: -r(6) * 14,
+    drift: (r(7) - 0.5) * 28,
+  };
+});
+
+/** Logos de las tecnologías que uso, flotando muy tenues detrás de "De la idea al código". */
+function TechBackdrop() {
   return (
-    <section className="section" id="sobre-mi" aria-labelledby="about-title">
+    <div className="tech-backdrop" aria-hidden="true">
+      {backdropItems.map((item) => (
+        <span
+          key={item.name}
+          className={`tech-backdrop__icon tech-backdrop__icon--${item.tone}`}
+          style={{
+            top: `${item.top.toFixed(1)}%`,
+            left: `${item.left.toFixed(1)}%`,
+            ["--size" as string]: `${item.size.toFixed(0)}px`,
+            ["--tilt" as string]: `${item.tilt.toFixed(1)}deg`,
+            ["--duration" as string]: `${item.duration.toFixed(1)}s`,
+            ["--delay" as string]: `${item.delay.toFixed(1)}s`,
+            ["--drift" as string]: `${item.drift.toFixed(0)}px`,
+          }}
+        >
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path d={item.path} />
+          </svg>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function About() {
+  const { content, t } = useI18n();
+  const { profile, skillGroups } = content;
+
+  return (
+    <section
+      className="section section--ideas"
+      id="sobre-mi"
+      aria-labelledby="about-title"
+    >
+      <TechBackdrop />
       <div className="container about">
         <div>
           <SectionHeading
             id="about-title"
-            title="De la idea al código, pasando por la lógica."
+            title={t("De la idea al código, pasando por la lógica.")}
           />
           <div className="about__text">
             <p>{profile.summary}</p>
 
             <p>
-              Busco una oportunidad donde pueda aportar código limpio,
-              curiosidad y responsabilidad, y donde cada entrega sea una excusa
-              para aprender algo nuevo.
+              {t(
+                "Busco una oportunidad donde pueda aportar código limpio, curiosidad y responsabilidad, y donde cada entrega sea una excusa para aprender algo nuevo.",
+              )}
             </p>
           </div>
         </div>
 
         <div className="stack">
           <CardAccents variant={2} />
-          <h3>Stack técnico</h3>
+          <h3>{t("Stack técnico")}</h3>
           <dl>
             {skillGroups.map((group) => (
               <div key={group.title}>
@@ -437,7 +521,8 @@ function About() {
 }
 
 function ProjectActions({ project }: { project: Project }) {
-  if (!project.demo && !project.repo) return null;
+  const { t } = useI18n();
+  if (!project.demo && !project.repo && !project.support) return null;
 
   return (
     <div className="project__actions">
@@ -446,9 +531,9 @@ function ProjectActions({ project }: { project: Project }) {
           href={project.demo}
           {...external}
           className="btn btn--primary btn--sm"
-          aria-label={`Ver demo de ${project.title}`}
+          aria-label={`${t("Ver demo de")} ${project.title}`}
         >
-          <ExternalLink size={15} aria-hidden="true" /> Ver demo
+          <ExternalLink size={15} aria-hidden="true" /> {t("Ver demo")}
         </a>
       )}
       {project.repo && (
@@ -456,9 +541,19 @@ function ProjectActions({ project }: { project: Project }) {
           href={project.repo}
           {...external}
           className="btn btn--ghost btn--sm"
-          aria-label={`Ver código de ${project.title}`}
+          aria-label={`${t("Ver código de")} ${project.title}`}
         >
-          <Github size={15} aria-hidden="true" /> Código
+          <Github size={15} aria-hidden="true" /> {t("Código")}
+        </a>
+      )}
+      {project.support && (
+        <a
+          href={project.support}
+          {...external}
+          className="btn btn--support btn--sm"
+          aria-label={`${t("Apoyar el proyecto")}: ${project.title}`}
+        >
+          <Send size={15} aria-hidden="true" /> {t("Apoyar")} {project.title}
         </a>
       )}
     </div>
@@ -466,8 +561,9 @@ function ProjectActions({ project }: { project: Project }) {
 }
 
 function TechList({ tech }: { tech: string[] }) {
+  const { t } = useI18n();
   return (
-    <ul className="tags" aria-label="Tecnologías">
+    <ul className="tags" aria-label={t("Tecnologías")}>
       {tech.map((item) => (
         <li key={item}>{item}</li>
       ))}
@@ -476,9 +572,11 @@ function TechList({ tech }: { tech: string[] }) {
 }
 
 function ProjectMedia({ project }: { project: Project }) {
+  const { t } = useI18n();
   const [image, setImage] = useState(project.image);
   const current = project.gallery?.find((shot) => shot.src === image);
-  const isMobileShot = current?.label === "Móvil";
+  const isMobileShot =
+    current?.label === "Móvil" || current?.label === "Mobile";
 
   if (project.slideshow && project.gallery) {
     return (
@@ -492,7 +590,7 @@ function ProjectMedia({ project }: { project: Project }) {
     <div className="project__media">
       <img
         src={image}
-        alt={current?.alt ?? `Vista de ${project.title}`}
+        alt={current?.alt ?? `${t("Vista de")} ${project.title}`}
         className={
           isMobileShot ? "project__img project__img--contain" : "project__img"
         }
@@ -507,7 +605,7 @@ function ProjectMedia({ project }: { project: Project }) {
         <div
           className="project__gallery"
           role="group"
-          aria-label={`Capturas de ${project.title}`}
+          aria-label={`${t("Capturas de")} ${project.title}`}
         >
           {project.gallery.map((shot) => (
             <button
@@ -536,6 +634,7 @@ function ProjectCard({
   reverse?: boolean;
   variant?: number;
 }) {
+  const { t } = useI18n();
   return (
     <article
       className={`project project--${project.accent} ${project.area === "juegos" ? "project--game" : ""} ${lead ? "project--lead" : ""} ${reverse ? "project--reverse" : ""}`}
@@ -555,7 +654,7 @@ function ProjectCard({
         )}
         <TechList tech={project.tech} />
         <details>
-          <summary>Detalles del proyecto</summary>
+          <summary>{t("Detalles del proyecto")}</summary>
           <p>{project.description}</p>
           <ul className="project__bullets">
             {project.bullets.slice(lead ? 3 : 0).map((bullet) => (
@@ -577,6 +676,8 @@ const filters = [
 ] as const;
 
 function Projects() {
+  const { content, t } = useI18n();
+  const { projects, githubRepos, profile } = content;
   const [filter, setFilter] =
     useState<(typeof filters)[number]["value"]>("todos");
 
@@ -597,10 +698,12 @@ function Projects() {
         <div className="projects__header">
           <SectionHeading
             id="projects-title"
-            title="Trabajo que demuestra capacidad de entrega."
-            description="Cada proyecto es una decisión técnica tomada y un problema resuelto. Puedes explorar el código público o probar las demos en vivo."
+            title={t("Trabajo que demuestra capacidad de entrega.")}
+            description={t(
+              "Cada proyecto es una decisión técnica tomada y un problema resuelto. Puedes explorar el código público o probar las demos en vivo.",
+            )}
           />
-          <div className="filters" role="group" aria-label="Filtrar proyectos">
+          <div className="filters" role="group" aria-label={t("Filtrar proyectos")}>
             {filters.map((item) => (
               <button
                 key={item.value}
@@ -608,7 +711,7 @@ function Projects() {
                 aria-pressed={filter === item.value}
                 onClick={() => setFilter(item.value)}
               >
-                {item.label}
+                {t(item.label)}
               </button>
             ))}
           </div>
@@ -653,9 +756,10 @@ function Projects() {
 
         <div className="repos">
           <div className="repos__heading">
-            <h3>Repositorios más valorados</h3>
+            <h3>{t("Repositorios más valorados")}</h3>
             <a href={profile.github} {...external} className="text-link">
-              Ver perfil en GitHub <ArrowUpRight size={15} aria-hidden="true" />
+              {t("Ver perfil en GitHub")}{" "}
+              <ArrowUpRight size={15} aria-hidden="true" />
             </a>
           </div>
           <ul>
@@ -667,7 +771,7 @@ function Projects() {
                   <span className="repos__stars">
                     <Star size={13} aria-hidden="true" /> {repo.stars}
                     <span className="sr-only">
-                      {repo.stars === 1 ? " estrella" : " estrellas"}
+                      {t(repo.stars === 1 ? " estrella" : " estrellas")}
                     </span>
                   </span>
                 </a>
@@ -681,6 +785,8 @@ function Projects() {
 }
 
 function Competitive() {
+  const { content, t } = useI18n();
+  const { projects, profile } = content;
   const library = projects.find((project) => project.id === "cp-library");
 
   return (
@@ -692,8 +798,10 @@ function Competitive() {
       <div className="container">
         <SectionHeading
           id="competitive-title"
-          title="Resuelvo problemas bajo presión."
-          description="La competencia me ha dado disciplina, velocidad mental y una base profunda de estructuras de datos y algoritmos, habilidades que aplico directamente al desarrollo de software."
+          title={t("Resuelvo problemas bajo presión.")}
+          description={t(
+            "La competencia me ha dado disciplina, velocidad mental y una base profunda de estructuras de datos y algoritmos, habilidades que aplico directamente al desarrollo de software.",
+          )}
         />
 
         <div className="contest">
@@ -701,37 +809,40 @@ function Competitive() {
             <CardAccents variant={0} />
             <span className="mark mark--circle" aria-hidden="true" />
             <h3>
-              Finalista Caribe
+              {t("Finalista Caribe")}
               <span>ICPC 2026</span>
             </h3>
             <p>
-              ICPC Latin America Caribbean Regional, una de las competencias
-              universitarias de algoritmos más prestigiosas del mundo.
+              {t(
+                "ICPC Latin America Caribbean Regional, una de las competencias universitarias de algoritmos más prestigiosas del mundo.",
+              )}
             </p>
           </article>
 
           <article className="contest__cf">
             <CardAccents variant={1} />
             <span className="mark mark--square" aria-hidden="true" />
-            <h3>Rating en Codeforces</h3>
+            <h3>{t("Rating en Codeforces")}</h3>
             <p className="contest__rating">1258</p>
-            <p>Rango Pupil. Máximo histórico: 1258.</p>
+            <p>{t("Rango Pupil. Máximo histórico: 1258.")}</p>
             <a
               href={profile.codeforces}
               {...external}
               className="btn btn--ghost"
             >
-              Ver @figurante <ArrowUpRight size={16} aria-hidden="true" />
+              {t("Ver @figurante")} <ArrowUpRight size={16} aria-hidden="true" />
             </a>
           </article>
         </div>
 
         <p className="contest__base">
-          <strong>Base algorítmica:</strong> grafos, árboles, hashing,
-          ordenamiento y programación dinámica en C++ y Python.{" "}
+          <strong>{t("Base algorítmica:")}</strong>{" "}
+          {t(
+            "Grafos, árboles, hashing, ordenamiento y programación dinámica en C++ y Python.",
+          )}{" "}
           {library?.repo && (
             <a href={library.repo} {...external} className="text-link">
-              Ver mi biblioteca de algoritmos{" "}
+              {t("Ver mi biblioteca de algoritmos")}{" "}
               <ArrowUpRight size={15} aria-hidden="true" />
             </a>
           )}
@@ -748,7 +859,111 @@ const timelineIcons = {
   project: Gamepad2,
 };
 
+/** Separación entre la línea y el borde de las tarjetas, en píxeles. */
+const TIMELINE_EDGE_INSET = 7;
+
+/**
+ * Mide dónde quedó cada marcador y dibuja la línea que los une en orden.
+ * Se recalcula al cambiar el tamaño del contenedor o al cargar las fuentes,
+ * así la línea siempre coincide con los hitos reales.
+ */
+function useTimelinePath() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const pathRef = useRef<SVGSVGElement>(null);
+  const [shape, setShape] = useState<{
+    d: string;
+    width: number;
+    height: number;
+  } | null>(null);
+
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const measure = () => {
+      // En pantallas pequeñas la línea se oculta por CSS y no hace falta medir.
+      if (pathRef.current && getComputedStyle(pathRef.current).display === "none") {
+        setShape(null);
+        return;
+      }
+
+      const box = container.getBoundingClientRect();
+      const track = container
+        .querySelector<HTMLElement>(".timeline__track")
+        ?.getBoundingClientRect();
+      if (!track) return;
+
+      // En móvil los hitos se apilan en una columna y la línea es vertical.
+      if (window.matchMedia("(max-width: 760px)").matches) {
+        const markers = Array.from(
+          container.querySelectorAll<HTMLElement>(".timeline__marker"),
+        ).map((marker) => {
+          const rect = marker.getBoundingClientRect();
+          return {
+            x: rect.left - box.left + rect.width / 2,
+            y: rect.top - box.top + rect.height / 2,
+          };
+        });
+        setShape({
+          d: buildVerticalTimelinePath(markers),
+          width: box.width,
+          height: box.height,
+        });
+        return;
+      }
+
+      const rows: Point[][] = Array.from(
+        container.querySelectorAll<HTMLElement>(".timeline__row"),
+      ).map((row) =>
+        Array.from(row.querySelectorAll<HTMLElement>(".timeline__marker"))
+          // Dentro de una fila invertida el orden visual es el contrario al del DOM.
+          .map((marker) => {
+            const rect = marker.getBoundingClientRect();
+            return {
+              x: rect.left - box.left + rect.width / 2,
+              y: rect.top - box.top + rect.height / 2,
+            };
+          })
+          .sort((a, b) => a.x - b.x),
+      );
+
+      // Las filas impares se recorren de derecha a izquierda.
+      const ordered = rows.map((row, index) =>
+        index % 2 === 1 ? [...row].reverse() : row,
+      );
+
+      const d = buildTimelinePath(
+        ordered,
+        track.left - box.left + TIMELINE_EDGE_INSET,
+        track.right - box.left - TIMELINE_EDGE_INSET,
+      );
+      setShape({ d, width: box.width, height: box.height });
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(container);
+    const media = window.matchMedia("(max-width: 760px)");
+    media.addEventListener("change", measure);
+    document.fonts?.ready.then(measure);
+    return () => {
+      observer.disconnect();
+      media.removeEventListener("change", measure);
+    };
+  }, []);
+
+  return { containerRef, pathRef, shape };
+}
+
 function Experience() {
+  const { content, t } = useI18n();
+  const { timeline } = content;
+  const { containerRef, pathRef, shape } = useTimelinePath();
+  const timelineRows = Array.from(
+    { length: Math.ceil(timeline.length / 2) },
+    (_, index) => timeline.slice(index * 2, index * 2 + 2),
+  );
+
   return (
     <section
       className="section section--tinted"
@@ -759,44 +974,77 @@ function Experience() {
         <div>
           <SectionHeading
             id="experience-title"
-            title="Hitos que explican mi progreso."
-            description="Formación, competencias y proyectos que han construido mi criterio técnico."
+            title={t("Hitos que explican mi progreso.")}
+            description={t(
+              "Formación, competencias y proyectos que han construido mi criterio técnico.",
+            )}
           />
           <button
             type="button"
             onClick={() => window.print()}
             className="btn btn--ghost print-button"
           >
-            <Printer size={18} aria-hidden="true" /> Imprimir o guardar en PDF
+            <Printer size={18} aria-hidden="true" />{" "}
+            {t("Imprimir o guardar en PDF")}
           </button>
         </div>
 
-        <ol className="timeline">
-          {timeline.map((item) => {
-            const Icon = timelineIcons[item.type as keyof typeof timelineIcons];
-            return (
-              <li
-                className={`timeline__item timeline__item--${item.type}`}
-                key={item.title}
-              >
-                <span className="timeline__marker" aria-hidden="true">
-                  <Icon size={15} />
-                </span>
-                <p className="timeline__period">{item.period}</p>
-                <h3>{item.title}</h3>
-                <p className="timeline__org">{item.org}</p>
-                <p>{item.description}</p>
-              </li>
-            );
-          })}
-        </ol>
+        <div className="timeline" ref={containerRef}>
+          <svg
+            ref={pathRef}
+            className="timeline__path"
+            width={shape?.width}
+            height={shape?.height}
+            viewBox={shape ? `0 0 ${shape.width} ${shape.height}` : undefined}
+            aria-hidden="true"
+          >
+            {shape && <path d={shape.d} />}
+          </svg>
+          <ol className="timeline__track">
+            {timelineRows.map((row, rowIndex) => {
+              const reversed = rowIndex % 2 === 1;
+              return (
+                <li className="timeline__row-wrapper" key={rowIndex}>
+                  <ol
+                    className={`timeline__row${reversed ? " timeline__row--reversed" : ""}`}
+                  >
+                    {row.map((item) => {
+                      const Icon =
+                        timelineIcons[item.type as keyof typeof timelineIcons];
+                      return (
+                        <li
+                          className={`timeline__item timeline__item--${item.type}`}
+                          key={item.title}
+                        >
+                          <span className="timeline__marker" aria-hidden="true">
+                            <Icon size={15} />
+                          </span>
+                          <div className="timeline__body">
+                            <p className="timeline__period">{item.period}</p>
+                            <h3>{item.title}</h3>
+                            <p className="timeline__org">{item.org}</p>
+                            <p>{item.description}</p>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       </div>
     </section>
   );
 }
 
 function ContactOrbit() {
+  const { content, t } = useI18n();
+  const { contactNotes } = content;
   const [step, setStep] = useState(0);
+  const [figure, setFigure] = useState(0);
+  const figureRef = useRef(figure);
   const [phase, setPhase] = useState<"idle" | "in" | "out">("idle");
   const [fast, setFast] = useState(false);
   const timers = useRef<number[]>([]);
@@ -812,9 +1060,19 @@ function ContactOrbit() {
     setPhase("in");
     timers.current.push(
       window.setTimeout(() => {
-        setStep((current) => (current + 1) % contactNotes.length);
+        setStep((current) => {
+          const options = contactNotes
+            .map((_, index) => index)
+            .filter((index) => index !== current);
+          return options[Math.floor(Math.random() * options.length)];
+        });
+        setFigure(() => {
+          const next = (figureRef.current + 1) % 3;
+          figureRef.current = next;
+          return next;
+        });
         setPhase("out");
-      }, 380),
+      }, 420),
     );
     timers.current.push(
       window.setTimeout(() => {
@@ -834,19 +1092,19 @@ function ContactOrbit() {
             type="button"
             className={`orbit__shape ${fast ? "orbit__shape--fast" : ""}`}
             onClick={handleClick}
-            aria-label="Cambiar figura y frases"
+            aria-label={t("Cambiar figura y frases")}
           >
             {shapes.map((shape, index) => (
               <span
                 key={shape}
-                className={`orbit__figure orbit__figure--${shape} ${step % shapes.length === index ? "orbit__figure--active" : ""}`}
+                className={`orbit__figure orbit__figure--${shape} ${figure === index ? "orbit__figure--active" : ""}`}
               />
             ))}
           </button>
         </span>
       </span>
       <div
-        className={`orbit__notes orbit__notes--${phase} orbit__notes--${shapes[step % shapes.length]}`}
+        className={`orbit__notes orbit__notes--${phase} orbit__notes--${shapes[figure]}`}
         aria-live="polite"
       >
         {contactNotes[step].map((note, index) => (
@@ -860,6 +1118,9 @@ function ContactOrbit() {
 }
 
 function Contact() {
+  const { content, t } = useI18n();
+  const { profile } = content;
+
   return (
     <section
       className="section contact"
@@ -871,12 +1132,16 @@ function Contact() {
         <div className="contact__copy">
           <SectionHeading
             id="contact-title"
-            title="¿Buscas un desarrollador con criterio y hambre de aprender?"
-            description="Estoy abierto a oportunidades de desarrollo backend, web y videojuegos, así como a colaboraciones en proyectos interesantes."
+            title={t(
+              "¿Buscas un desarrollador con criterio y hambre de aprender?",
+            )}
+            description={t(
+              "Estoy abierto a oportunidades de desarrollo backend, web y videojuegos, así como a colaboraciones en proyectos interesantes.",
+            )}
           />
           <div className="actions">
             <a href={mailto} className="btn btn--primary">
-              <Mail size={18} aria-hidden="true" /> Escribir por email
+              <Mail size={18} aria-hidden="true" /> {t("Escribir por email")}
             </a>
             <a href={profile.telegram} {...external} className="btn btn--ghost">
               <Send size={18} aria-hidden="true" /> Telegram @ericreyes19
@@ -890,6 +1155,7 @@ function Contact() {
 }
 
 function Footer() {
+  const { t } = useI18n();
   return (
     <footer className="footer">
       <div className="container footer__inner">
@@ -897,8 +1163,9 @@ function Footer() {
           <Brand />
         </div>
         <p>
-          Construido con React + TypeScript. Diseñado para mostrar trabajo, no
-          solo palabras.
+          {t(
+            "Construido con React + TypeScript. Diseñado para mostrar trabajo, no solo palabras.",
+          )}
         </p>
         <div className="footer__links">
           <a href={profile.github} {...external} aria-label="GitHub">
@@ -920,6 +1187,7 @@ function Footer() {
 }
 
 function BackToTop() {
+  const { t } = useI18n();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -934,7 +1202,7 @@ function BackToTop() {
       type="button"
       className={`back-to-top ${visible ? "back-to-top--visible" : ""}`}
       onClick={() => window.scrollTo({ top: 0 })}
-      aria-label="Volver arriba"
+      aria-label={t("Volver arriba")}
     >
       <ArrowUp size={18} />
     </button>
@@ -942,6 +1210,7 @@ function BackToTop() {
 }
 
 function App() {
+  const { t } = useI18n();
   // Evita que el navegador restaure el scroll al recargar: siempre empezar arriba.
   useEffect(() => {
     const previous = window.history.scrollRestoration;
@@ -969,7 +1238,7 @@ function App() {
   return (
     <>
       <a href="#contenido" className="skip-link">
-        Saltar al contenido
+        {t("Saltar al contenido")}
       </a>
       <Navbar />
       <main id="contenido" tabIndex={-1}>
@@ -991,4 +1260,10 @@ function App() {
   );
 }
 
-export default App;
+export default function LocalizedApp() {
+  return (
+    <LanguageProvider>
+      <App />
+    </LanguageProvider>
+  );
+}

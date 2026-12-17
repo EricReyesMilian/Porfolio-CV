@@ -64,6 +64,8 @@ export type Project = {
   slideshow?: boolean;
   demo?: string;
   repo?: string;
+  /** Enlace para apoyar un proyecto en desarrollo. */
+  support?: string;
   featured?: boolean;
   /** Se muestra a lo ancho, por encima de las tarjetas. */
   lead?: boolean;
@@ -177,6 +179,7 @@ export const projects: Project[] = [
       },
     ],
     slideshow: true,
+    support: "https://t.me/ericreyes19",
     featured: true,
     lead: true,
     bullets: [
@@ -198,6 +201,34 @@ export const projects: Project[] = [
       "Videojuego inspirado en Attack on Titan desarrollado en Unity/C#. Los jugadores compiten por salvar una aldea mientras los titanes evolucionan su comportamiento. El proyecto más valorado de mi perfil (10 estrellas) y una demostración de diseño de sistemas de juego, IA y lógica de turnos.",
     tech: ["C#", ".NET", "Unity", "Algoritmos de laberinto", "IA"],
     image: "/images/attack-on-maze-2.webp",
+    gallery: [
+      {
+        src: "/images/attack-on-maze-1.webp",
+        label: "Portada",
+        alt: "Attack on Maze: pantalla de inicio del juego",
+      },
+      {
+        src: "/images/attack-on-maze-2.webp",
+        label: "Partida",
+        alt: "Attack on Maze: partida con titanes y jugadores en el laberinto",
+      },
+      {
+        src: "/images/attack-on-maze-3.webp",
+        label: "Personajes",
+        alt: "Attack on Maze: selección de personajes con habilidades especiales",
+      },
+      {
+        src: "/images/attack-on-maze-4.webp",
+        label: "Laberinto",
+        alt: "Attack on Maze: vista general del laberinto y la aldea",
+      },
+      {
+        src: "/images/attack-on-maze-5.webp",
+        label: "Titanes",
+        alt: "Attack on Maze: titanes avanzando hacia las murallas",
+      },
+    ],
+    slideshow: true,
     repo: "https://github.com/EricReyesMilian/AttackOnMaze",
     featured: true,
     bullets: [
@@ -218,7 +249,7 @@ export const projects: Project[] = [
     description:
       "Intérprete en Unity/C# que convierte secuencias de movimiento en dibujos de pixel art para que un robot Wall-e los reproduzca físicamente. Proyecto de segundo semestre de Programación en MATCOM: optimización de trayectorias, paleta de colores e importación/exportación de secuencias.",
     tech: ["C#", ".NET 9", "Unity 6", "Procesamiento de imágenes"],
-    image: "/images/attack-on-maze-4.webp",
+    image: "/images/pixel-walle-interpreter.webp",
     repo: "https://github.com/EricReyesMilian/PixelWalleMatcom",
     featured: true,
     bullets: [
@@ -331,45 +362,14 @@ export const skillGroups = [
   },
 ];
 
+// Ordenada cronológicamente: del hito más antiguo al más reciente.
+// La línea de la sección Trayectoria recorre las tarjetas en este mismo orden.
 export const timeline = [
   {
-    period: "2026",
-    title: "Finalista Caribe — ICPC 2026",
-    org: "ICPC Latin America Caribbean Regional",
-    description:
-      "Clasificado entre los finalistas de la región Caribe del Concurso Internacional de Programación Universitaria, una de las competencias de algoritmos más exigentes del mundo.",
-    type: "achievement",
-  },
-  {
-    period: "2025 — 2026",
-    title: "Colaborador en Astarship",
-    org: "HAVING Fe · Bases de Datos II e Ingeniería de Software",
-    description:
-      "Desarrollo full-stack de Astarship (137 commits): plataforma para generar itinerarios turísticos equilibrados con roles, validaciones y despliegue en producción.",
-    type: "work",
-  },
-  {
-    period: "2025 — Actualidad",
-    title: "Desarrollo de producto web",
-    org: "iPhone Universe · Proyecto privado",
-    description:
-      "Construcción de una aplicación web de ventas para una MIPYME cubana con React, TypeScript y Supabase: catálogo, ofertas, pedidos y reseñas.",
-    type: "work",
-  },
-  {
-    period: "Sep 2026 — Actualidad",
-    title: "3er año · Semestre I",
+    period: "Sep 2024 — Jun 2025",
+    title: "1er año",
     org: "Universidad de La Habana · MATCOM",
-    description:
-      "Redes de Computadoras, Programación Declarativa, Estadística, Ingeniería de Software, Modelos de Optimización y Bases de Datos II.",
-    type: "education",
-  },
-  {
-    period: "Sep 2025 — Ene 2026",
-    title: "2do año",
-    org: "Universidad de La Habana · MATCOM",
-    description:
-      "Estructuras de Datos y Algoritmos, Matemática Discreta, Arquitectura de Computadoras, Ecuaciones Diferenciales, Bases de Datos I, Sistemas Operativos, Probabilidades, Ordinarias y Matemática Numérica.",
+    description: "Lógica, Álgebra, Análisis Matemático y Programación.",
     type: "education",
   },
   {
@@ -381,6 +381,14 @@ export const timeline = [
     type: "project",
   },
   {
+    period: "Sep 2025 — Ene 2026",
+    title: "2do año",
+    org: "Universidad de La Habana · MATCOM",
+    description:
+      "Estructuras de Datos y Algoritmos, Matemática Discreta, Arquitectura de Computadoras, Ecuaciones Diferenciales, Bases de Datos I, Sistemas Operativos, Probabilidades, Ordinarias y Matemática Numérica.",
+    type: "education",
+  },
+  {
     period: "2025 — Actualidad",
     title: "Programación competitiva",
     org: "Codeforces · Figurante",
@@ -389,10 +397,35 @@ export const timeline = [
     type: "achievement",
   },
   {
-    period: "Sep 2024 — Jun 2025",
-    title: "1er año",
+    period: "2025 — Actualidad",
+    title: "Desarrollo de producto web",
+    org: "iPhone Universe · Proyecto privado",
+    description:
+      "Construcción de una aplicación web de ventas para una MIPYME cubana con React, TypeScript y Supabase: catálogo, ofertas, pedidos y reseñas.",
+    type: "work",
+  },
+  {
+    period: "2025 — 2026",
+    title: "Colaborador en Astarship",
+    org: "HAVING Fe · Bases de Datos II e Ingeniería de Software",
+    description:
+      "Desarrollo full-stack de Astarship (137 commits): plataforma para generar itinerarios turísticos equilibrados con roles, validaciones y despliegue en producción.",
+    type: "work",
+  },
+  {
+    period: "2026",
+    title: "Finalista Caribe — ICPC 2026",
+    org: "ICPC Latin America Caribbean Regional",
+    description:
+      "Clasificado entre los finalistas de la región Caribe del Concurso Internacional de Programación Universitaria, una de las competencias de algoritmos más exigentes del mundo.",
+    type: "achievement",
+  },
+  {
+    period: "Sep 2026 — Actualidad",
+    title: "3er año · Semestre I",
     org: "Universidad de La Habana · MATCOM",
-    description: "Lógica, Álgebra, Análisis Matemático y Programación.",
+    description:
+      "Redes de Computadoras, Programación Declarativa, Estadística, Ingeniería de Software, Modelos de Optimización y Bases de Datos II.",
     type: "education",
   },
 ];

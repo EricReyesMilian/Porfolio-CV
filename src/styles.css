@@ -163,6 +163,16 @@ main:focus {
   border-color: var(--ink);
   background: #f4f5f9;
 }
+.btn--support {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: var(--ink);
+}
+.btn--support:hover {
+  background: var(--yellow-text);
+  border-color: var(--yellow-text);
+  color: #fff;
+}
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -210,7 +220,7 @@ main:focus {
 }
 .mark--triangle {
   background: var(--red);
-  clip-path: polygon(50% 6%, 100% 94%, 0 94%);
+  clip-path: polygon(50% 3%, 100% 90%, 0 90%);
 }
 
 /* ---------- Navegación ---------- */
@@ -276,6 +286,26 @@ main:focus {
 }
 .nav__cta {
   margin-left: 12px;
+}
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  margin-left: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 100px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lang-toggle:hover {
+  border-color: var(--blue);
+  color: var(--blue);
 }
 .nav__toggle {
   display: none;
@@ -437,7 +467,7 @@ main:focus {
   top: 38%;
   right: -26px;
   width: 46px;
-  height: 42px;
+  height: 40px;
   background: var(--red);
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
   transform: rotate(-12deg);
@@ -669,6 +699,62 @@ main:focus {
 }
 .section--tinted {
   background: var(--bg-tint);
+}
+
+/* "De la idea al código": logos de tecnologías flotando muy tenues al fondo */
+.section--ideas {
+  position: relative;
+  overflow: hidden;
+}
+.section--ideas > .container {
+  position: relative;
+  z-index: 1;
+}
+.tech-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tech-backdrop__icon {
+  position: absolute;
+  width: var(--size, 48px);
+  height: var(--size, 48px);
+  opacity: 0.11;
+  rotate: var(--tilt, 0deg);
+  translate: -50% -50%;
+  animation: tech-float var(--duration, 14s) ease-in-out var(--delay, 0s)
+    infinite alternate;
+}
+.tech-backdrop__icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+.tech-backdrop__icon--blue {
+  color: var(--blue);
+}
+.tech-backdrop__icon--red {
+  color: var(--red);
+}
+.tech-backdrop__icon--yellow {
+  color: var(--yellow-text);
+}
+@keyframes tech-float {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(var(--drift, 12px), -22px, 0);
+  }
+}
+@media (max-width: 720px) {
+  .tech-backdrop__icon:nth-child(even) {
+    display: none;
+  }
+  .tech-backdrop__icon {
+    opacity: 0.09;
+  }
 }
 .section-heading {
   max-width: 660px;
@@ -1232,34 +1318,62 @@ main:focus {
 .timeline {
   position: relative;
 }
-.timeline::before {
-  content: "";
-  position: absolute;
-  top: 8px;
-  bottom: 8px;
-  left: 15px;
-  width: 1px;
-  background: var(--line-strong);
-}
-.timeline__item {
-  position: relative;
-  padding: 0 0 var(--space-4) 52px;
-}
-.timeline__item:last-child {
-  padding-bottom: 0;
-}
-.timeline__marker {
+/* El tamaño y el trazo los calcula useTimelinePath a partir de los marcadores reales */
+.timeline__path {
   position: absolute;
   top: 0;
   left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.timeline__path path {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.timeline__track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.timeline__row-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.timeline__row {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  padding: 0 14px;
+}
+.timeline__row--reversed {
+  flex-direction: row-reverse;
+}
+.timeline__item {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.timeline__marker {
+  position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
-  width: 31px;
-  height: 31px;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 10px;
   border: 2px solid var(--blue);
   border-radius: 50%;
   background: var(--surface);
   color: var(--blue);
+  box-shadow: 0 0 0 3px var(--surface);
 }
 .timeline__item--achievement .timeline__marker {
   border-color: var(--yellow);
@@ -1269,24 +1383,35 @@ main:focus {
   border-color: var(--red);
   color: var(--red-text);
 }
+.timeline__body {
+  position: relative;
+  width: 100%;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
 .timeline__period {
+  margin-bottom: 2px;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 12px;
 }
 .timeline h3 {
-  margin-top: 2px;
-  font-size: 19px;
-  line-height: 1.4;
+  margin-top: 0;
+  font-size: 17px;
+  line-height: 1.35;
 }
 .timeline__org {
-  margin-bottom: 6px;
-  font-size: 14px;
+  margin-bottom: 4px;
+  font-size: 13px;
   font-weight: 600;
 }
-.timeline__item > p:last-child {
+.timeline__body > p:last-child {
   color: var(--muted);
-  font-size: 15px;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 /* ---------- Contacto y pie ---------- */
@@ -1324,6 +1449,8 @@ main:focus {
   place-items: center;
 }
 .orbit__spin {
+  position: relative;
+  z-index: 2;
   display: grid;
   place-items: center;
   animation: orbit-slow 24s linear infinite;
@@ -1405,7 +1532,9 @@ main:focus {
   border-radius: 10px;
   background: var(--surface);
 }
+/* Triángulo equilátero: alto = ancho × √3 / 2 (124 × 0.866 ≈ 108) */
 .orbit__figure--triangle {
+  inset: 8px 0;
   background: var(--red);
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
@@ -1413,6 +1542,7 @@ main:focus {
 .orbit__notes {
   position: absolute;
   inset: 0;
+  z-index: 1;
   pointer-events: none;
 }
 /* El color de las citas sigue a la figura activa: amarillo, azul o rojo */
@@ -1439,10 +1569,9 @@ main:focus {
   line-height: 1.45;
   transition:
     color 0.45s ease,
-    left 0.55s cubic-bezier(0.34, 1.35, 0.64, 1),
-    top 0.55s cubic-bezier(0.34, 1.35, 0.64, 1),
-    transform 0.55s ease,
-    opacity 0.35s ease;
+    left 0.42s cubic-bezier(0.34, 1.35, 0.64, 1),
+    top 0.42s cubic-bezier(0.34, 1.35, 0.64, 1),
+    transform 0.42s ease;
 }
 /* Zona de seguridad: la figura late hasta ~68px del centro, las citas empiezan en 92px */
 .orbit__note--0 {
@@ -1485,11 +1614,53 @@ main:focus {
     translate: 0 var(--drift-down);
   }
 }
+/* Al contraerse, las citas siguen un camino serpenteante y pasan por detrás de la figura */
 .orbit__notes--in .orbit__note {
   left: 50%;
   top: 50%;
-  transform: translate(-50%, -50%) scale(0.55) rotate(-8deg);
-  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.26) rotate(-8deg);
+}
+.orbit__notes--in .orbit__note--0 {
+  animation: note-in-down 0.42s ease-in-out both;
+}
+.orbit__notes--in .orbit__note--1 {
+  animation: note-in-side 0.42s ease-in-out both;
+}
+.orbit__notes--in .orbit__note--2 {
+  animation: note-in-up 0.42s ease-in-out both;
+}
+.orbit__notes--out .orbit__note--0 {
+  animation: note-in-down 0.42s ease-in-out reverse both;
+}
+.orbit__notes--out .orbit__note--1 {
+  animation: note-in-side 0.42s ease-in-out reverse both;
+}
+.orbit__notes--out .orbit__note--2 {
+  animation: note-in-up 0.42s ease-in-out reverse both;
+}
+@keyframes note-in-down {
+  0% { translate: 0 0; }
+  20% { translate: 16px 10px; }
+  40% { translate: -12px 20px; }
+  60% { translate: 10px 8px; }
+  80% { translate: -8px 14px; }
+  100% { translate: 0 0; }
+}
+@keyframes note-in-up {
+  0% { translate: 0 0; }
+  20% { translate: -16px -10px; }
+  40% { translate: 12px -20px; }
+  60% { translate: -10px -8px; }
+  80% { translate: 8px -14px; }
+  100% { translate: 0 0; }
+}
+@keyframes note-in-side {
+  0% { translate: 0 0; }
+  20% { translate: -14px -10px; }
+  40% { translate: -26px 8px; }
+  60% { translate: -12px -6px; }
+  80% { translate: -20px 4px; }
+  100% { translate: 0 0; }
 }
 .footer {
   padding: var(--space-3) 0;
@@ -1600,6 +1771,35 @@ main:focus {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
   }
+  .timeline__path {
+    display: none;
+  }
+  .timeline__row--reversed {
+    flex-direction: row;
+  }
+  .timeline__track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .timeline__row-wrapper {
+    min-width: 0;
+  }
+  .timeline__row {
+    gap: 10px;
+    padding: 0;
+  }
+  .timeline__item {
+    min-height: 0;
+  }
+  .timeline__marker {
+    width: 26px;
+    height: 26px;
+    margin-bottom: 8px;
+  }
+  .timeline__body {
+    padding: 10px 12px 12px;
+  }
   .projects__grid,
   .repos ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1625,10 +1825,10 @@ main:focus {
 
 @media (max-width: 760px) {
   :root {
-    --space-6: 72px;
+    --space-6: 80px;
   }
   .container {
-    width: calc(100% - 40px);
+    width: calc(100% - 48px);
   }
   html {
     scroll-padding-top: 72px;
@@ -1643,7 +1843,7 @@ main:focus {
 
   /* Hero: la foto pasa a ser protagonista, a todo el ancho y con esquinas generosas */
   .hero {
-    padding: 88px 0 var(--space-5);
+    padding: 96px 0 var(--space-5);
   }
   .hero__inner {
     grid-template-columns: minmax(0, 1fr);
@@ -1695,7 +1895,7 @@ main:focus {
     right: -12px;
     bottom: 56px;
     width: 34px;
-    height: 30px;
+    height: 29px;
   }
   .hero__content {
     display: flex;
@@ -1730,7 +1930,7 @@ main:focus {
   .hero .actions {
     width: 100%;
     margin-top: var(--space-4);
-    gap: 12px;
+    gap: 14px;
   }
   .hero .actions .btn--primary {
     flex-basis: 100%;
@@ -1747,7 +1947,7 @@ main:focus {
     border-left: 0;
   }
   .proof {
-    padding: var(--space-2) 20px;
+    padding: var(--space-2) 24px;
   }
   .proof__value {
     font-size: 22px;
@@ -1770,7 +1970,7 @@ main:focus {
     line-height: 1.7;
   }
   .stack {
-    padding: var(--space-3) 20px;
+    padding: var(--space-3) 24px;
   }
   .projects__header {
     gap: var(--space-3);
@@ -1789,8 +1989,36 @@ main:focus {
   .experience {
     gap: var(--space-5);
   }
+  /* Hitos apilados en móvil: una sola columna y un único trazo vertical */
+  .timeline__path {
+    display: block;
+  }
+  .timeline__track {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .timeline__row-wrapper,
+  .timeline__row {
+    display: contents;
+  }
   .timeline__item {
-    padding-bottom: var(--space-4);
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 14px;
+    padding-bottom: 0;
+  }
+  .timeline__marker {
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    margin: 0;
+  }
+  .timeline__body {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px 14px;
   }
   .footer__inner {
     flex-direction: column;
@@ -1809,7 +2037,7 @@ main:focus {
   .projects__grid {
     display: flex;
     gap: 14px;
-    margin-inline: -20px;
+    margin-inline: -24px;
     padding: 28px 24px 32px;
     margin-block: -12px -8px;
     overflow-x: auto;
@@ -1893,13 +2121,13 @@ main:focus {
     font-size: 12.5px;
   }
   .project-rows > li {
-    padding: 20px;
+    padding: 24px;
   }
   .project-rows .project__actions .btn {
     flex: 1;
   }
   .slideshow__bar {
-    padding: 28px 14px 4px;
+    padding: 28px 24px 4px;
   }
   .filters {
     width: 100%;
@@ -1925,10 +2153,17 @@ main:focus {
     font-size: 15px;
     line-height: 1.6;
   }
-  .timeline__item {
-    padding-left: 48px;
+  .timeline__track {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
-  .timeline__item > p:last-child {
+  .timeline__row {
+    gap: 12px;
+  }
+  .timeline__body {
+    padding: 14px;
+  }
+  .timeline__body > p:last-child {
     line-height: 1.65;
   }
   .contact .actions {
@@ -1938,18 +2173,18 @@ main:focus {
     width: 100%;
   }
   .contact__inner {
-    gap: var(--space-4);
+    gap: 48px;
   }
   .orbit {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: 28px;
     height: auto;
     margin: 0 auto;
   }
   .orbit__shape {
-    width: 100px;
-    height: 100px;
+    width: 112px;
+    height: 112px;
   }
   .orbit__figure--circle,
   .orbit__figure--square {
@@ -1958,8 +2193,9 @@ main:focus {
   .orbit__notes {
     position: static;
     display: grid;
-    gap: 12px;
-    width: min(100%, 320px);
+    gap: 14px;
+    width: 100%;
+    max-width: 360px;
   }
   .orbit__note {
     position: static;
@@ -2108,12 +2344,26 @@ main:focus {
   .contest .btn {
     display: none;
   }
-  .timeline::before,
-  .timeline__marker {
+  .timeline__track {
+    display: block;
+  }
+  .timeline__path,
+  .timeline__marker,
+  .tech-backdrop {
     display: none;
   }
+  .timeline__row {
+    margin-bottom: 8px;
+    padding: 0;
+  }
   .timeline__item {
+    min-height: 0;
     padding: 0 0 8px;
+  }
+  .timeline__body {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
   }
   li,
   article {
