@@ -66,6 +66,8 @@ const ui: Record<string, string> = {
   "Ver demo": "View demo",
   "Ver código de": "View code of",
   Código: "Code",
+  Demo: "Demo",
+  Repositorio: "Repository",
   Apoyar: "Support",
   "Apoyar el proyecto": "Support the project",
   Tecnologías: "Technologies",

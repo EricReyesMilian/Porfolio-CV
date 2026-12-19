@@ -49,6 +49,8 @@ const spyIds = ["inicio", ...navLinks.map((link) => link.id), "contacto"];
 
 const mailto = `mailto:${profile.email}?subject=${encodeURIComponent("Oportunidad de desarrollo — Portfolio")}`;
 const external = { target: "_blank", rel: "noreferrer" } as const;
+const printableUrl = (url: string) =>
+  url.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
 const floatingIcons = [
   { Icon: Lightbulb, color: "yellow", top: "17%", left: "3.5%", depth: 12 },
@@ -633,6 +635,40 @@ function ProjectMedia({ project }: { project: Project }) {
   );
 }
 
+function ProjectPrintImage({ project }: { project: Project }) {
+  return (
+    <div className="project__print-media">
+      <img
+        src={project.image}
+        alt=""
+        aria-hidden="true"
+        className="project__print-img"
+      />
+    </div>
+  );
+}
+
+function ProjectPrintLinks({ project }: { project: Project }) {
+  const { t } = useI18n();
+  if (!project.demo && !project.repo) return null;
+
+  return (
+    <div className="project__print-links">
+      {project.demo && (
+        <span>
+          {t("Demo")}: <a href={project.demo}>{printableUrl(project.demo)}</a>
+        </span>
+      )}
+      {project.repo && (
+        <span>
+          {t("Repositorio")}:{" "}
+          <a href={project.repo}>{printableUrl(project.repo)}</a>
+        </span>
+      )}
+    </div>
+  );
+}
+
 function ProjectCard({
   project,
   lead = false,
@@ -651,6 +687,7 @@ function ProjectCard({
     >
       <CardAccents variant={variant} />
       <ProjectMedia project={project} />
+      <ProjectPrintImage project={project} />
       <div className="project__body">
         <p className="project__category">{project.category}</p>
         <h3>{project.title}</h3>
@@ -673,6 +710,7 @@ function ProjectCard({
           </ul>
         </details>
         <ProjectActions project={project} />
+        <ProjectPrintLinks project={project} />
       </div>
     </article>
   );
@@ -757,12 +795,14 @@ function Projects() {
           <ul className="project-rows">
             {rows.map((project) => (
               <li key={project.id}>
+                <ProjectPrintImage project={project} />
                 <div>
                   <h3>{project.title}</h3>
                   <p>{project.summary}</p>
                 </div>
                 <TechList tech={project.tech} />
                 <ProjectActions project={project} />
+                <ProjectPrintLinks project={project} />
               </li>
             ))}
           </ul>
