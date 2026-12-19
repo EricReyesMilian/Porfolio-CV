@@ -206,13 +206,28 @@ function useScrollSpy(ids: string[]) {
   return active;
 }
 
-function Brand() {
+function Brand({ showName = true }: { showName?: boolean }) {
   return (
     <>
-      <span className="brand__mark" aria-hidden="true">
-        ER
+      <span className="brand__shapes" aria-hidden="true">
+        <span className="brand__shape brand__shape--square" />
+        <span className="brand__shape brand__shape--triangle" />
+        <span className="brand__shape brand__shape--circle" />
       </span>
-      <span className="brand__name">Eric Reyes</span>
+      <span className="sr-only">Eric Reyes Milian</span>
+      {showName && (
+        <span className="brand__name" aria-hidden="true">
+          <span className="brand__word">
+            <span className="brand__initial brand__initial--blue">E</span>ric
+          </span>{" "}
+          <span className="brand__word">
+            <span className="brand__initial brand__initial--red">R</span>eyes
+          </span>{" "}
+          <span className="brand__word">
+            <span className="brand__initial brand__initial--yellow">M</span>ilian
+          </span>
+        </span>
+      )}
     </>
   );
 }
@@ -243,7 +258,7 @@ function Navbar() {
     <header className={`navbar ${scrolled || open ? "navbar--solid" : ""}`}>
       <div className="container navbar__inner">
         <a href="#inicio" className="brand" onClick={close}>
-          <Brand />
+          <Brand showName={active !== "inicio"} />
         </a>
 
         <button
@@ -393,7 +408,7 @@ function Hero() {
   );
 }
 
-/** Línea gruesa y discontinua entre el hero y "De la idea al código". */
+/** Línea gruesa y discontinua entre el hero y "Sobre mí". */
 function CutDivider() {
   return (
     <div className="cut-divider" aria-hidden="true">
@@ -448,7 +463,7 @@ const backdropItems = techIcons.map((icon, index) => {
   };
 });
 
-/** Logos de las tecnologías que uso, flotando muy tenues detrás de "De la idea al código". */
+/** Logos de las tecnologías que uso, flotando muy tenues detrás de "Sobre mí". */
 function TechBackdrop() {
   return (
     <div className="tech-backdrop" aria-hidden="true">
@@ -490,7 +505,7 @@ function About() {
         <div>
           <SectionHeading
             id="about-title"
-            title={t("De la idea al código, pasando por la lógica.")}
+            title={t("Sobre mí")}
           />
           <div className="about__text">
             <p>{profile.summary}</p>

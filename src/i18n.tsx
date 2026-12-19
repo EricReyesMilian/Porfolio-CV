@@ -59,8 +59,6 @@ const ui: Record<string, string> = {
   "Ver proyectos": "View projects",
   "Retrato de": "Portrait of",
   "Logros principales": "Main achievements",
-  "De la idea al código, pasando por la lógica.":
-    "From idea to code, through logic.",
   "Busco una oportunidad donde pueda aportar código limpio, curiosidad y responsabilidad, y donde cada entrega sea una excusa para aprender algo nuevo.":
     "I am looking for an opportunity where I can contribute clean code, curiosity and responsibility, and where every delivery is an excuse to learn something new.",
   "Stack técnico": "Technical stack",

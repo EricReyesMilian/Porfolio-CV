@@ -246,24 +246,49 @@ main:focus {
   align-items: center;
   gap: 10px;
 }
-.brand__mark {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 2px solid var(--yellow);
-  border-radius: var(--radius-sm);
-  background: var(--ink);
-  color: #fff;
-  font-family: var(--font-display);
-  font-size: 12px;
-  font-weight: 700;
+.brand__shapes {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.brand__shape {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.brand__shape--square {
+  border-radius: 2px;
+  background: var(--blue);
+}
+.brand__shape--triangle {
+  background: var(--red);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.brand__shape--circle {
+  border-radius: 50%;
+  background: var(--yellow);
 }
 .brand__name {
+  display: inline;
   white-space: nowrap;
   font-family: var(--font-display);
   font-size: 15px;
   font-weight: 600;
+  color: var(--ink);
+}
+.brand__word {
+  white-space: nowrap;
+}
+.brand__initial--blue {
+  color: var(--blue);
+}
+.brand__initial--red {
+  color: var(--red);
+}
+.brand__initial--yellow {
+  color: var(--yellow);
 }
 .nav {
   display: flex;
@@ -393,7 +418,7 @@ main:focus {
   display: none;
 }
 
-/* Línea de corte entre el hero y la sección "De la idea al código" */
+/* Línea de corte entre el hero y la sección "Sobre mí" */
 .cut-divider {
   position: relative;
   width: 100%;
@@ -701,7 +726,7 @@ main:focus {
   background: var(--bg-tint);
 }
 
-/* "De la idea al código": logos de tecnologías flotando muy tenues al fondo */
+/* "Sobre mí": logos de tecnologías flotando muy tenues al fondo */
 .section--ideas {
   position: relative;
   overflow: hidden;
@@ -1850,6 +1875,19 @@ main:focus {
   .nav {
     top: 64px;
     max-height: calc(100dvh - 64px);
+  }
+  .brand {
+    gap: 8px;
+  }
+  .brand__shapes {
+    gap: 3px;
+  }
+  .brand__shape {
+    width: 12px;
+    height: 12px;
+  }
+  .brand__name {
+    font-size: 13px;
   }
 
   /* Hero: la foto pasa a ser protagonista, a todo el ancho y con esquinas generosas */
