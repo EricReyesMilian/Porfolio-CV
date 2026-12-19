@@ -206,7 +206,7 @@ function useScrollSpy(ids: string[]) {
   return active;
 }
 
-function Brand({ showName = true }: { showName?: boolean }) {
+function Brand() {
   return (
     <>
       <span className="brand__shapes" aria-hidden="true">
@@ -215,19 +215,17 @@ function Brand({ showName = true }: { showName?: boolean }) {
         <span className="brand__shape brand__shape--circle" />
       </span>
       <span className="sr-only">Eric Reyes Milian</span>
-      {showName && (
-        <span className="brand__name" aria-hidden="true">
-          <span className="brand__word">
-            <span className="brand__initial brand__initial--blue">E</span>ric
-          </span>{" "}
-          <span className="brand__word">
-            <span className="brand__initial brand__initial--red">R</span>eyes
-          </span>{" "}
-          <span className="brand__word">
-            <span className="brand__initial brand__initial--yellow">M</span>ilian
-          </span>
+      <span className="brand__name" aria-hidden="true">
+        <span className="brand__word">
+          <span className="brand__initial brand__initial--blue">E</span>ric
+        </span>{" "}
+        <span className="brand__word">
+          <span className="brand__initial brand__initial--red">R</span>eyes
+        </span>{" "}
+        <span className="brand__word">
+          <span className="brand__initial brand__initial--yellow">M</span>ilian
         </span>
-      )}
+      </span>
     </>
   );
 }
@@ -258,7 +256,7 @@ function Navbar() {
     <header className={`navbar ${scrolled || open ? "navbar--solid" : ""}`}>
       <div className="container navbar__inner">
         <a href="#inicio" className="brand" onClick={close}>
-          <Brand showName={active !== "inicio"} />
+          <Brand />
         </a>
 
         <button
@@ -503,10 +501,7 @@ function About() {
       <TechBackdrop />
       <div className="container about">
         <div>
-          <SectionHeading
-            id="about-title"
-            title={t("Sobre mí")}
-          />
+          <SectionHeading id="about-title" title={t("Sobre mí")} />
           <div className="about__text">
             <p>{profile.summary}</p>
 
@@ -718,7 +713,11 @@ function Projects() {
               "Cada proyecto es una decisión técnica tomada y un problema resuelto. Puedes explorar el código público o probar las demos en vivo.",
             )}
           />
-          <div className="filters" role="group" aria-label={t("Filtrar proyectos")}>
+          <div
+            className="filters"
+            role="group"
+            aria-label={t("Filtrar proyectos")}
+          >
             {filters.map((item) => (
               <button
                 key={item.value}
@@ -845,7 +844,8 @@ function Competitive() {
               {...external}
               className="btn btn--ghost"
             >
-              {t("Ver @figurante")} <ArrowUpRight size={16} aria-hidden="true" />
+              {t("Ver @figurante")}{" "}
+              <ArrowUpRight size={16} aria-hidden="true" />
             </a>
           </article>
         </div>
@@ -897,7 +897,10 @@ function useTimelinePath() {
 
     const measure = () => {
       // En pantallas pequeñas la línea se oculta por CSS y no hace falta medir.
-      if (pathRef.current && getComputedStyle(pathRef.current).display === "none") {
+      if (
+        pathRef.current &&
+        getComputedStyle(pathRef.current).display === "none"
+      ) {
         setShape(null);
         return;
       }
@@ -1177,11 +1180,7 @@ function Footer() {
         <div className="brand">
           <Brand />
         </div>
-        <p>
-          {t(
-            "Construido con React + TypeScript. Diseñado para mostrar trabajo, no solo palabras.",
-          )}
-        </p>
+        <p>{t("Construido con React + TypeScript.")}</p>
         <div className="footer__links">
           <a href={profile.github} {...external} aria-label="GitHub">
             <Github size={18} />
